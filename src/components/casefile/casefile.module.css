@@ -1,0 +1,112 @@
+/* A manila folder open on a dark desk, one warm lamp above it. Paint comes from the story's --case-* tokens. */
+.desk { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px; overflow-x: clip; font: 400 15px/1.45 var(--font-case), "Courier New", monospace; color: var(--case-card-text);
+  background:
+    radial-gradient(ellipse 60% 55% at 46% 24%, color-mix(in srgb, var(--case-flare-edge) 24%, transparent), transparent 100%),
+    radial-gradient(ellipse 80% 75% at 50% 38%, color-mix(in srgb, var(--case-bg) 30%, transparent) 20%, color-mix(in srgb, var(--case-bg) 96%, transparent) 90%),
+    url(/case/wood.jpg) 0 0 / 700px,
+    var(--case-bg);
+}
+.desk :focus-visible { outline: 3px solid var(--case-question); outline-offset: 3px; }
+.hand { font-family: var(--font-case-hand), cursive; }
+
+.folder { position: relative; display: grid; grid-template-columns: 220px minmax(0, 720px) 132px; width: 100%; max-width: 1072px; }
+/* the folder itself, under the inside cover and the sheets */
+.folder::before { content: ""; position: absolute; inset: -16px 118px -16px -18px; rotate: -.5deg; border-radius: 6px 10px 10px 6px;
+  background:
+    radial-gradient(ellipse 30% 20% at 10% 90%, color-mix(in srgb, var(--case-stain) 45%, transparent), transparent),
+    radial-gradient(ellipse 25% 30% at 80% 8%, color-mix(in srgb, var(--case-stain) 30%, transparent), transparent),
+    linear-gradient(90deg, transparent 221px, color-mix(in srgb, var(--case-shadow) 30%, transparent) 233px, color-mix(in srgb, var(--case-flare) 18%, transparent) 238px, transparent 252px),
+    var(--case-envelope);
+  box-shadow: 0 30px 60px color-mix(in srgb, var(--case-shadow) 75%, transparent), inset 0 0 40px color-mix(in srgb, var(--case-stain) 45%, transparent);
+}
+
+.flap { position: relative; padding: 30px 26px 0 4px; color: var(--case-envelope-ink); rotate: -.5deg; }
+.flap p:first-child { display: inline-block; border: 1px solid; padding: 4px 10px; font-size: 13px; }
+.flap p:nth-child(2) { margin-top: 18px; font-weight: 700; font-size: 26px; line-height: 1.15; text-transform: uppercase; }
+.flap p:last-child { margin-top: 36px; font-size: 27px; line-height: 1.1; rotate: -4deg; }
+
+.stack { position: relative; min-width: 0; }
+/* the other sheets, showing at the edges */
+.stack::before, .stack::after { content: ""; position: absolute; inset: 0; background: var(--case-back); box-shadow: 0 2px 8px color-mix(in srgb, var(--case-shadow) 35%, transparent); }
+.stack::before { rotate: 1.1deg; }
+.stack::after { rotate: -.7deg; background: var(--case-photo); }
+.warning { position: relative; z-index: 3; padding: 8px 12px; background: var(--case-card); }
+
+.sheet { position: relative; z-index: 1; min-height: 660px; height: 100%; padding: 28px 36px 40px;
+  background:
+    radial-gradient(ellipse 40% 25% at 92% 96%, color-mix(in srgb, var(--case-stain) 14%, transparent), transparent),
+    radial-gradient(ellipse 35% 30% at 4% 62%, color-mix(in srgb, var(--case-stain) 9%, transparent), transparent),
+    radial-gradient(ellipse 50% 20% at 45% 0%, color-mix(in srgb, var(--case-stain) 10%, transparent), transparent),
+    var(--case-ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--case-shadow) 40%, transparent);
+  animation: slide .34s cubic-bezier(.2, .7, .2, 1) both;
+}
+/* paper grain: the story's paper relief, read as a faint tone */
+.sheet::before { content: ""; position: absolute; inset: 0; background: url(/case/paper-n.jpg) center / cover; filter: grayscale(1) contrast(1.6); mix-blend-mode: multiply; opacity: .1; pointer-events: none; }
+
+.head p { font-size: 13px; color: var(--case-back-line); }
+.head h1 { margin-top: 2px; padding-bottom: 8px; margin-right: 140px; font-size: 28px; line-height: 1.2; text-transform: uppercase; border-bottom: 2px solid; }
+.head + p { margin-top: 24px; }
+
+.photo { position: absolute; top: -12px; right: 18px; width: 120px; padding: 7px 7px 2px; rotate: 4deg; background: var(--case-photo); color: var(--case-photo-ink); box-shadow: 0 5px 12px color-mix(in srgb, var(--case-shadow) 40%, transparent); text-align: center; }
+.photo img { display: block; width: 100%; height: auto; }
+.photo figcaption { font-size: 24px; }
+/* the paper clip */
+.photo::before { content: ""; position: absolute; top: -12px; left: 22px; width: 14px; height: 40px; border: 3px solid var(--case-back-line); border-radius: 8px; rotate: -6deg; }
+
+.ledger { width: 100%; max-width: 500px; margin-top: 18px; border-collapse: collapse; font-size: 17px; }
+.ledger caption { text-align: left; font-size: 13px; color: var(--case-back-line); padding-bottom: 6px; }
+.ledger th { text-align: left; font-weight: 400; }
+.ledger th small { font-size: 13px; color: var(--case-back-line); }
+.ledger th, .ledger td { padding: 4px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
+.ledger td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.ledger tr:last-child > * { font-weight: 700; font-size: 20px; border-bottom: 3px double; border-top: 1px solid; }
+.short { margin-top: 8px; font-weight: 700; }
+
+.finding { margin-top: 26px; }
+.finding h2 { font-size: 16px; text-transform: uppercase; border-bottom: 1px solid; padding-bottom: 4px; }
+.score { margin: 10px 0 2px; font-size: 17px; }
+.score strong { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; }
+.signals h3 { margin-top: 14px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.signals ul { list-style: none; }
+.signals li { margin-top: 8px; }
+.signals li p:first-child { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.signals li p:last-child { font-size: 13px; line-height: 1.4; color: var(--case-back-line); }
+
+.stamp { position: absolute; right: 28px; bottom: 26px; padding: 6px 14px 4px; rotate: -11deg; font-size: 22px; font-weight: 700; text-transform: uppercase; color: var(--case-red); border: 3px solid; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--case-ink), inset 0 0 0 3px currentColor; opacity: .88; animation: stamp .22s .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+
+.tabs { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 150px; }
+.tabs a { position: relative; z-index: 2; min-height: 52px; display: flex; align-items: center; padding: 8px 10px 6px 14px; font-size: 14px; line-height: 1.2; color: var(--case-card-text); background: var(--case-envelope); border-radius: 0 10px 10px 0; box-shadow: 3px 3px 10px color-mix(in srgb, var(--case-shadow) 55%, transparent); }
+.tabs a:hover { background: var(--case-card); }
+.tabs a[aria-current="page"] { margin-left: -2px; font-weight: 700; background: var(--case-ink); box-shadow: 4px 3px 10px color-mix(in srgb, var(--case-shadow) 45%, transparent); }
+.tabs a:focus-visible { outline-color: var(--case-flare); }
+
+@keyframes slide { from { translate: -26px 6px; rotate: -.8deg; } }
+@keyframes stamp { from { scale: 1.7; opacity: 0; } }
+
+@media (max-width: 999px) {
+  .folder { grid-template-columns: minmax(0, 1fr) 132px; max-width: 852px; }
+  .folder::before { background: var(--case-envelope); }
+  .flap { display: none; }
+}
+
+/* A phone: the sheet fills the width and the tabs sit along the bottom. */
+@media (max-width: 699px) {
+  .desk { display: block; padding: 18px 8px calc(84px + env(safe-area-inset-bottom)); }
+  .folder { display: block; }
+  .folder::before { inset: -10px -4px; }
+  .sheet { padding: 22px 18px 92px; min-height: calc(100svh - 112px); }
+  .head h1 { margin-right: 96px; font-size: 24px; }
+  .head p { margin-right: 96px; }
+  .photo { right: 6px; top: -8px; width: 86px; padding: 5px 5px 0; }
+  .photo figcaption { font-size: 20px; }
+  .stamp { right: 18px; bottom: 24px; font-size: 19px; }
+  .tabs { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--case-bg); }
+  .tabs a { justify-content: center; text-align: center; min-height: 56px; padding: 6px 2px 4px; font-size: 13px; border-radius: 0 0 8px 8px; box-shadow: none; }
+  .tabs a[aria-current="page"] { margin-left: 0; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .stamp { animation: none; }
+}

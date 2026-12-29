@@ -95,3 +95,7 @@
 - [ ] Listen to the sound on real speakers and headphones and tune the levels.
 - [ ] Holding the photo back for a full second of silence on a fast scroll would change the animation; not done.
 
+### Case file · branch `case-file`
+
+- [x] Step 1: folder, tabs and case summary.
+- [ ] Step 2, after approval: evidence, suspects and timeline; remove the old dashboard sections, boot screen, cursor, tour and unused packages; rewrite the docs.

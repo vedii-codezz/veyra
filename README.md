@@ -9,7 +9,7 @@
 ## Routes
 
 - `/` — **Who Killed My Salary?**, a scroll story about August 2026 told in a torch-lit three.js room. You accuse a suspect and find out who did it. It always uses the August seed, never entries you add. Without WebGL the captions read as a plain page.
-- `/dashboard` — the VEYRA dashboard, previously the home page.
+- `/dashboard` — the case file: a manila folder on a desk with four sheets, each with its own link (`#summary`, `#evidence`, `#suspects`, `#timeline`). Only the case summary is built; the other three are blank until the look is approved, so adding, filtering and restoring entries are not available on this branch yet.
 
 The story was ported from the approved preview in [docs/reference](docs/reference/who-killed-my-salary/README.md). The scene is [src/components/case/room.ts](src/components/case/room.ts); its figures come from `salaryCase()` in [the finance module](src/lib/finance/index.ts). Account 0095 is an invented story clue.
 
