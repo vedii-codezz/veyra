@@ -166,7 +166,7 @@ const buildPapers = async () => {
   const f = add(new THREE.ShapeGeometry(flap), std({ color: 0x9c7440, side: THREE.DoubleSide }), .43, .02, 2.80); f.rotation.set(-1.35, .12, -1.2);
   // the answer, written on the floor at the very end, one stroke at a time
 { const t = page(1024, 300, (g, w, h) => { g.fillStyle = 'black'; g.fillRect(0, 0, w, h); g.fillStyle = 'white'; g.font = hand(290); g.textAlign = 'center'; g.fillText('YOU DID.', w / 2, 245);
-    g.globalCompositeOperation = 'multiply'; for (let i = 0; i < 9000; i++) { g.fillStyle = ink('shadow', Math.min(.99, rnd() * .55)); g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 4, 1 + rnd() * 4); } });
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = 'black'; for (let i = 0; i < 9000; i++) { g.globalAlpha = rnd() * .55; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 4, 1 + rnd() * 4); } });
   t.colorSpace = THREE.NoColorSpace; chalked = add(new THREE.PlaneGeometry(1.64, .48, 80, 1), std({ color: 0xe9e2d2, alphaMap: t, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 }), 0, .003, 3.56, false);
     chalked.rotation.x = -Math.PI / 2; }
   // numbered evidence markers, folded like tents

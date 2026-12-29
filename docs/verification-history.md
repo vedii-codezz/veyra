@@ -113,11 +113,12 @@ Accent and warning have almost identical luminance. In grayscale, budget warning
 Checked in headless Google Chrome on Linux with an Intel GPU, at 1280 × 720 and 390 × 844.
 
 - `node --test src/lib/finance/*.test.mjs` (11 tests), `node scripts/check-palette.mjs`, `npm run lint` and `npm run build` passed. `.eslintrc.json` gained `"root": true` so a parent folder's config is not picked up.
-- Reduced-motion screenshots of all 13 beats were compared with the preview, for all three accusations from beat 7 on. Beats 0–11 differed in at most 0.03% of pixels. Beat 12 differed in 2% (desktop) and 5% (mobile) because the new dashboard link moves the caption up. The preview copy used for comparison had the camera-pose fix applied.
+- Reduced-motion screenshots of all 13 beats were compared with the preview, for all three accusations from beat 7 on. Beats 0–11 differed in at most 0.03% of pixels. Beat 12 differs because the new dashboard link moves the caption up; with captions hidden on both pages it differed by 0.000% at both sizes. The preview copy used for comparison had the camera-pose fix applied.
 - Beats 8–12 could not be scrolled to before accusing. Each photo click, each button by keyboard, and "Accuse someone else" worked. Beat 7 stayed lit after 18 s idle with normal motion.
 - With WebGL disabled all 13 captions and the dashboard link showed, with no buttons.
 - In the dev server (Strict Mode), four round trips between `/` and `/dashboard` left one story canvas and one set of story listeners, and no draw calls on the dashboard from the story.
 - No console errors. The dev server logs Next's "Skipping auto-scroll behavior" warning when moving to the dashboard, because its first element is the fixed header; it still opens at the top.
 - Returning with the browser's Back button restores the scroll position but not the accusation, so the visitor lands on beat 7.
+- In an emulated touch device the hint said "finger" and tapping the Food photo accused it.
 - Not checked: a physical touch device, Firefox, Safari, frame rate on weaker hardware, screen reader output.
 
