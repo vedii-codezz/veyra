@@ -41,10 +41,10 @@ export function Summary() {
       <section aria-labelledby="finding" className={styles.finding}>
         <h2 id="finding">Examiner’s finding</h2>
         <p className={styles.score}>
-          VEYRA Score <strong>{health.score}</strong> out of 100 · {health.tier.toLowerCase()}
+          VEYRA Score <strong>{health.score}</strong> out of 100
         </p>
         <p>
-          {cashRetained < 0 ? "Outflows exceed monthly income." : cashRetainedRate < cashRetainedTarget
+          Rated {health.tier.toLowerCase()}. {cashRetained < 0 ? "Outflows exceed monthly income." : cashRetainedRate < cashRetainedTarget
             ? "Cash retained is below target." : "Cash retained meets your target."}
           {" "}Every case starts at {health.base} points.
         </p>

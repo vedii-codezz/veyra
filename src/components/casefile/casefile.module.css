@@ -1,10 +1,14 @@
 /* A manila folder open on a dark desk, one warm lamp above it. Paint comes from the story's --case-* tokens. */
 .desk { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px; overflow-x: clip; font: 400 15px/1.45 var(--font-case), "Courier New", monospace; color: var(--case-card-text);
   background:
-    radial-gradient(ellipse 60% 55% at 46% 24%, color-mix(in srgb, var(--case-flare-edge) 24%, transparent), transparent 100%),
+    radial-gradient(ellipse 60% 55% at 46% 24%, color-mix(in srgb, var(--case-flare-edge) 34%, transparent), transparent 100%),
     radial-gradient(ellipse 80% 75% at 50% 38%, color-mix(in srgb, var(--case-bg) 30%, transparent) 20%, color-mix(in srgb, var(--case-bg) 96%, transparent) 90%),
     url(/case/wood.jpg) 0 0 / 700px,
     var(--case-bg);
+}
+/* the lamp: warm over the file, falling away to the desk. It sits over the paper, so keep it light where the text is. */
+.desk::after { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 75% 85% at 50% 28%, var(--case-flare) 20%, color-mix(in srgb, var(--case-flare-edge) 82%, var(--case-bg)) 62%, color-mix(in srgb, var(--case-flare-edge) 38%, var(--case-bg)) 100%);
 }
 .desk :focus-visible { outline: 3px solid var(--case-question); outline-offset: 3px; }
 .hand { font-family: var(--font-case-hand), cursive; }
@@ -93,6 +97,7 @@
 
 /* A phone: the sheet fills the width and the tabs sit along the bottom. */
 @media (max-width: 699px) {
+  .desk::after { opacity: .45; }
   .desk { display: block; padding: 18px 8px calc(84px + env(safe-area-inset-bottom)); }
   .folder { display: block; }
   .folder::before { inset: -10px -4px; }
