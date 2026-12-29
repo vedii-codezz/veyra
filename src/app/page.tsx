@@ -1,74 +1,32 @@
-"use client";
+import type { Metadata } from "next";
+import { Courier_Prime, Covered_By_Your_Grace } from "next/font/google";
+import { CaseStory } from "@/components/case/CaseStory";
+import { salaryCase } from "@/lib/finance";
 
-import { MotionConfig } from "framer-motion";
-import React, { useCallback, useEffect, useState } from "react";
-import { usePreferencesStore } from "@/store/preferences";
-import { useFinanceStore } from "@/store/finance";
-import { initSmoothScroll } from "@/lib/animation/scroll";
-import { CinematicHero } from "@/components/hero/CinematicHero";
-import { ScrollStory } from "@/components/story/ScrollStory";
-import { SpendingUniverse } from "@/components/universe/SpendingUniverse";
-import { VeyraScore } from "@/components/score/VeyraScore";
-import { CashFlowRiver } from "@/components/flow/CashFlowRiver";
-import { BasicDashboard } from "@/components/dashboard/BasicDashboard";
-import { BootSequence } from "@/components/cinematic/BootSequence";
-import { VeyraStoryModal } from "@/components/story/VeyraStoryModal";
-import { Navbar } from "@/components/nav/Navbar";
+// No generated fallback face: the preview falls back to Courier New, and so must the canvas text.
+const courier = Courier_Prime({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"],
+  variable: "--font-case",
+  adjustFontFallback: false,
+  fallback: ["Courier New", "monospace"],
+});
+const grace = Covered_By_Your_Grace({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-case-hand",
+  adjustFontFallback: false,
+  fallback: ["cursive"],
+});
+
+export const metadata: Metadata = { title: "Who Killed My Salary? — VEYRA" };
+
+const figures = salaryCase();
 
 export default function Home() {
-  const [showBoot, setShowBoot] = useState(false);
-  const [motionReady, setMotionReady] = useState(false);
-  const reducedMotion = usePreferencesStore((state) => state.reducedMotion);
-  const finishBoot = useCallback(() => {
-    setShowBoot(false);
-    try {
-      localStorage.setItem("veyra-boot-seen", "true");
-    } catch {
-      // Boot completion remains effective in this session.
-    }
-  }, []);
-  const [isStoryOpen, setIsStoryOpen] = useState(false);
-
-  useEffect(() => {
-    useFinanceStore.getState().hydrate();
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    usePreferencesStore.getState().syncReducedMotion(preference.matches);
-    let seen = false;
-    try {
-      seen = localStorage.getItem("veyra-boot-seen") === "true";
-    } catch {
-      // Storage is optional for the boot sequence.
-    }
-    setShowBoot(!seen && !usePreferencesStore.getState().reducedMotion);
-    setMotionReady(true);
-    const syncPreference = () => usePreferencesStore.getState().syncReducedMotion(preference.matches);
-    preference.addEventListener("change", syncPreference);
-    return () => preference.removeEventListener("change", syncPreference);
-  }, []);
-
-  useEffect(() => {
-    if (!motionReady || reducedMotion) return;
-    return initSmoothScroll() ?? undefined;
-  }, [motionReady, reducedMotion]);
-
   return (
-    <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
-      {showBoot && <BootSequence onComplete={finishBoot} />}
-      <Navbar onOpenStory={() => setIsStoryOpen(true)} />
-      
-      <div className="flex flex-col w-full min-h-screen">
-        <CinematicHero />
-        <ScrollStory />
-        <SpendingUniverse />
-        <VeyraScore />
-        <CashFlowRiver />
-        <BasicDashboard />
-      </div>
-
-      <VeyraStoryModal
-        isOpen={isStoryOpen}
-        onClose={() => setIsStoryOpen(false)}
-      />
-    </MotionConfig>
+    <div className={`${courier.variable} ${grace.variable}`}>
+      <CaseStory figures={figures} fonts={{ mono: courier.style.fontFamily, hand: grace.style.fontFamily }} />
+    </div>
   );
 }

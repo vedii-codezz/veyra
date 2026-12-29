@@ -4,6 +4,13 @@
 
 > VEYRA is an immersive personal finance and budget analysis platform that transforms financial data into an interactive visual experience. It helps users understand spending patterns, monitor budgets, explore cash flow, track savings, and discover actionable financial insights.
 
+## Routes
+
+- `/` — **Who Killed My Salary?**, a scroll story about August 2026 told in a torch-lit three.js room. You accuse a suspect and find out who did it. It always uses the August seed, never entries you add. Without WebGL the captions read as a plain page.
+- `/dashboard` — the VEYRA dashboard, previously the home page.
+
+The story was ported from the approved preview in [docs/reference](docs/reference/who-killed-my-salary/README.md). The scene is [src/components/case/room.ts](src/components/case/room.ts); its figures come from `salaryCase()` in [the finance module](src/lib/finance/index.ts). Account 0095 is an invented story clue.
+
 ## Key Features
 
 - **Cinematic Experience:** Deep green palette, subtle film grain, and editorial typography hierarchy.

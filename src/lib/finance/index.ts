@@ -336,3 +336,54 @@ export function deriveFinance(entries: Transaction[]) {
 }
 
 export const income = deriveFinance(transactions).income;
+
+// "Who Killed My Salary?" tells August's story, so it reads the seed and never the visitor's entries.
+// Each receipt row is a short label for one seed transaction; amounts and dates come from the entry.
+const caseReceipts = [
+  { id: "r1", shop: "DLF CYBERCITY", rows: [["Rent, upkeep", "tx-01"]] },
+  { id: "r2", shop: "TATA & AIRTEL", rows: [["Power, fibre", "tx-02"]] },
+  { id: "f1", shop: "BLINKIT", rows: [["Groceries", "tx-04"], ["Quick grocery", "micro-1"], ["Snack", "micro-2"]] },
+  { id: "f2", shop: "INDIAN ACCENT", rows: [["Dinner", "tx-03"]] },
+  { id: "f3", shop: "OLIVE BAR", rows: [["Brunch", "tx-15"], ["Chai", "micro-5"], ["Pastries", "micro-6"]] },
+  { id: "w1", shop: "PVR", rows: [["IMAX", "tx-10"]] },
+  { id: "w2", shop: "PIANO MAN", rows: [["Cocktails", "tx-18"], ["Snacks", "micro-13"], ["Cover", "micro-14"]] },
+  { id: "w3", shop: "UBER", rows: [["Cab", "tx-05"], ["Auto", "micro-9"], ["Auto", "micro-10"]] },
+] as const;
+
+export function salaryCase() {
+  const { income: salary, consumption: totalGone, invested, cashRetained: inBank } = deriveFinance(transactions);
+  const expenses = transactions.filter((entry) => entry.type === "expense");
+  const byId = (id: string) => transactions.find((entry) => entry.id === id)!;
+  const rentEntry = byId("tx-01");
+  const foodEntries = expenses.filter((entry) => entry.category === "Food & Dining");
+  const weekendEntries = expenses.filter((entry) => [0, 6].includes(weekday(entry.date))
+    && entry.category !== "Food & Dining" && !entry.isRecurring);
+  const rent = rentEntry.amount;
+  const food = sum(foodEntries);
+  const weekend = sum(weekendEntries);
+  // Saturday and Sunday share a key: the date of the Saturday.
+  const weekends = new Set(weekendEntries.map((entry) => dayOfMonth(entry.date) - (weekday(entry.date) === 0 ? 1 : 0)));
+  // The day Food came most often.
+  const visits = new Map<string, number>();
+  for (const { date } of foodEntries) visits.set(date, (visits.get(date) ?? 0) + 1);
+  const [busiestDate, busiestCount] = Array.from(visits).reduce((most, next) => next[1] > most[1] ? next : most);
+
+  return {
+    salary, totalGone, rent, food, weekend,
+    everythingElse: sum(expenses) - rent - food - weekend,
+    invested, inBank,
+    rentDay: dayOfMonth(rentEntry.date),
+    foodCount: foodEntries.length,
+    weekendCount: weekends.size,
+    busiestFoodDay: dayOfMonth(busiestDate),
+    busiestFoodCount: busiestCount,
+    entries: { rent: [rentEntry], food: foodEntries, weekend: weekendEntries },
+    receipts: caseReceipts.map(({ id, shop, rows }) => ({
+      id, shop,
+      date: byId(rows[0][1]).date,
+      rows: rows.map(([label, entryId]) => ({ label, entryId, amount: byId(entryId).amount, date: byId(entryId).date })),
+    })),
+  };
+}
+
+export type SalaryCase = ReturnType<typeof salaryCase>;

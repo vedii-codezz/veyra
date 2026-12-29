@@ -18,6 +18,10 @@
 
 Secondary buttons use a transparent fill, a line border, and secondary text. Budget bars use a surface track and switch from secondary to warning above 90% and to danger above 100%. The higher weekend or weekday bar uses accent. Universe outlines descend from accent on the largest bubble through muted and line tones, with a low-opacity glow. Each bubble keeps its category and amount. The river uses secondary for essentials, muted for lifestyle, accent for wealth, and line for the liquid buffer. The existing icons, signed values, percentages and status labels carry meaning without hue.
 
+### Story tokens
+
+The `--case-*` tokens in Global CSS belong to the home story only. `bg`, `ink`, `card`, `card-text`, `red`, `red-text`, `hint` and `shadow` style the HTML; the rest are paint the scene reads to draw photos, receipts and the envelope on canvas. Its captions use Courier Prime and its handwriting Covered By Your Grace, both loaded in the home page with `next/font`. Light levels, camera poses and materials live in [room.ts](../src/components/case/room.ts) and match the approved preview.
+
 ## Previous palette (replaced)
 
 ### Green palette
