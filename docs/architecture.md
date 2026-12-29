@@ -1,46 +1,35 @@
 # Architecture
 
-VEYRA is a Next.js App Router site with two routes. [The home page](../src/app/page.tsx) is the "Who Killed My Salary?" story: it loads the story fonts, computes `salaryCase()` and renders [CaseStory](../src/components/case/CaseStory.tsx), whose captions and buttons are HTML. [room.ts](../src/components/case/room.ts) draws the three.js room behind them, drives caption visibility and accusation state through DOM attributes, and returns a cleanup function. [sound.ts](../src/components/case/sound.ts) generates the audio and [timing.ts](../src/components/case/timing.ts) decides when a one-shot sound is due and when to lower the render resolution. The accused is kept in `sessionStorage` (`veyra-case-accused`) and restored only after Back or Forward; the sound choice is kept in `localStorage` (`veyra-case-sound`). The rest of this document describes the dashboard.
+VEYRA is a Next.js App Router site with two static pages. Both read [the finance module](../src/lib/finance/index.ts); neither has a server, database or API.
 
- [Root layout](../src/app/layout.tsx) configures fonts, metadata, the dark body and the global cursor. [Dashboard](../src/app/dashboard/page.tsx) composes the boot overlay, navbar, ordered page sections and recap modal, and owns the two booleans for boot completion and recap visibility.
+[Root layout](../src/app/layout.tsx) sets the metadata, link preview and base styles. [fonts.ts](../src/components/case/fonts.ts) holds the two fonts both pages use.
+
+## The story (`/`)
+
+[The home page](../src/app/page.tsx) computes `salaryCase()` from the seed and renders [CaseStory](../src/components/case/CaseStory.tsx), whose captions and buttons are HTML. [room.ts](../src/components/case/room.ts) draws the three.js room behind them, drives caption visibility and accusation state through DOM attributes, and returns a cleanup function. [sound.ts](../src/components/case/sound.ts) generates the audio and [timing.ts](../src/components/case/timing.ts) decides when a one-shot sound is due and when to lower the render resolution. The accused is kept in `sessionStorage` (`veyra-case-accused`) and restored only after Back or Forward; the sound choice is kept in `localStorage` (`veyra-case-sound`).
+
+## The case file (`/dashboard`)
+
+[CaseFile](../src/components/casefile/CaseFile.tsx) is the folder, cover and tabs, and shows one of four sheets according to the URL fragment. It loads saved entries whichever sheet is opened first.
 
 ```mermaid
-flowchart TD
-  Layout --> Home
-  Layout --> CustomCursor
-  Home --> BootAndNavbar["Boot and navbar"]
-  Home --> Sections["Dashboard sections and recap"]
-  Seed["mockFinance"] --> Finance["Finance store"]
-  Finance --> Math["Finance helpers"]
-  Finance --> Sections
-  Sections -->|Add transaction| Finance
-  Preferences["Preferences store"] --> BootAndNavbar
-  Preferences --> Sections
-  Preferences --> CustomCursor
-  Sections -->|Cursor context| UI["UI store"]
-  UI --> CustomCursor
-  BootAndNavbar -->|Anchor click| UI
-  Home --> Lenis
-  Lenis --> ScrollTrigger
-  ScrollTrigger --> Pagers["Trajectory and Insights state"]
+flowchart LR
+  Seed["Seed ledger"] --> Store["Finance store"]
+  Saved["localStorage"] <--> Store
+  Store --> Summary
+  Store --> Evidence
+  Store --> Suspects
+  Store --> Timeline
+  Evidence -->|add, restore| Store
 ```
 
-| Module | Responsibility and data flow |
+The sheets are fragments of one page, not routes, so moving between them loads nothing. Links to them go through `history.pushState`, which records each entry as Next's own. A plain anchor does not: Back would reload the page, or from the story change the address and leave the story on screen.
+
+| Module | Responsibility |
 | --- | --- |
-| `cinematic/BootSequence` | Local step and completion state. Timers advance authored text and call Home's completion callback. |
-| `nav/Navbar` | Anchor navigation, clock and scroll styling, preference toggle, recap launcher. Active anchor is updated on link clicks. |
-| `hero/CinematicHero` | Store income and finance getters supply figures at render. A Canvas 2D frame loop handles pointer illumination and particles. |
-| `story/ScrollStory` | Income and finance getters supply four trajectory steps. The active step and pager are local. Benchmark and captions are authored. |
-| `universe/SpendingUniverse` | Subscribes to transactions and budgets, calculates category spend and details at render, and uses fixed layout coordinates, trend and peak-day values. Hover updates shared cursor context. |
-| `score/VeyraScore` | Reads health and savings-rate getters at render, reveals an animated count on entering the viewport and tracks the expanded signal locally. |
-| `flow/CashFlowRiver` | Subscribes to income. Branch amounts and details are inline fixtures, with local expansion state. The separate `MOCK_CASH_FLOW_EVENTS` export does not drive the river. |
-| `insights/VeyraInsights` | Local card index and static copy/evidence. There is no finance-store subscription. |
-| `dashboard/BasicDashboard` | Subscribes to income, transactions and budgets. Getters provide the macro values, usage and health. Local state handles filters, hover, scrubber and the add form. Submission writes to the finance store. |
-| `story/VeyraStoryModal` | Reads income, budgets and finance getters. Mixes computed slides with authored comparisons and owns its slide index, which stays mounted when closed. |
-| `cursor/CustomCursor` and `ui/*` | Pointer visuals, shared button, metric, typography, panel, tooltip and section primitives. Framer Motion drives cursor and component-level transitions where used. |
-
-[Finance store](../src/store/finance.ts) starts from the seed, updates the ledger and cached budget spend together for additions/deletions, and invokes [finance helpers](../src/lib/finance/index.ts) on getter calls. The getter functions have stable identities. A component subscribed only to income and getter references, or just to getter references, need not rerender on a transaction-only change. Hero, Trajectory and Score use this pattern. Universe and Command subscribe to actual changed data, and Recap subscribes to budgets.
-
-Home initializes Lenis once on mount. Lenis reports scroll events to ScrollTrigger and advances via the GSAP ticker. Trajectory and Insights register pinned ScrollTriggers in GSAP contexts with `0.6` scrub and ranges of `+=300%` and `+=260%` respectively. Each maps progress to a local index and reverts its context on effect cleanup. Direct pager selection does not reposition scroll. Home destroys Lenis during cleanup. The initializer does not explicitly remove its ticker callback.
-
-Finance, preferences and shared UI use in-memory Zustand stores. Component interactions use local React state. There is no localStorage, database or server-side user state in the application source. Reload restores the seed and default preferences.
+| `casefile/Summary` | The typed report and score. |
+| `casefile/Evidence`, `EvidenceForm` | The numbered log, filter, add and restore dialogs. |
+| `casefile/Suspects` | One record per budget. |
+| `casefile/Timeline` | A native range input over the month, the day's purchases and margin notes. |
+| `casefile/Modal`, `Sheet`, `Pinned`, `format` | The native dialog, a sheet's heading, the cover's evidence, and money and date formats. |
+| `store/finance` | The ledger, derived metrics and saving. |
