@@ -135,3 +135,11 @@ Checked in headless Google Chrome on Linux (Intel GPU) at 1280 × 720 and 390 ×
 - A scroll that jumps straight past the photo can turn it over within the near silence, not after a full second of it.
 - Not checked: how the sound feels, a real phone (including the iOS silent switch), Firefox, Safari, screen readers.
 
+
+## Live site · 2026-12-29
+
+Vercel project `veyra` (Hobby plan), connected to GitHub; a merge to `main` deploys to https://veyra-psi-eight.vercel.app.
+
+Checked signed out in headless Google Chrome at 1280 × 720 and 390 × 844: `/` and `/dashboard` load; all three accusations; the sound switch; Back from the dashboard; adding a transaction, still listed after a reload; the preview image at its public address; no console errors.
+
+Not checked: how a link preview renders in real chat or social apps, a real phone, Firefox, Safari, screen readers, how the sound feels.

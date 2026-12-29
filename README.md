@@ -2,6 +2,8 @@
 
 **Your money, in focus.**
 
+**Live: https://veyra-psi-eight.vercel.app**
+
 > VEYRA is an immersive personal finance and budget analysis platform that transforms financial data into an interactive visual experience. It helps users understand spending patterns, monitor budgets, explore cash flow, track savings, and discover actionable financial insights.
 
 ## Routes
