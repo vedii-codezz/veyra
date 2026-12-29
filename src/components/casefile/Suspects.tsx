@@ -47,7 +47,7 @@ export function Suspects() {
                   <span className={styles.who}>
                     <strong>{budget.category}</strong>
                     <span>{money(budget.spent)} of {money(budget.allocated)} {word}</span>
-                    <span>{budget.spent === 0 ? "Nothing spent" : `${Number(budget.percentage.toFixed(1))}% of the ${word} used`}</span>
+                    <span>{budget.spent === 0 ? "Nothing spent" : `${Number(budget.percentage.toFixed(1))}% of the ${word} ${word === "target" ? "reached" : "used"}`}</span>
                   </span>
                   {verdict === "over" && <span className={styles.over}>Over budget</span>}
                   {verdict === "close" && <span className={styles.pencil}>Close to the limit</span>}

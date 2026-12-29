@@ -45,6 +45,10 @@ npm run build
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Case study: reconciling the August demo
+
+The first version's sections used their own totals and examples. Both pages now derive from one ledger. The original sample also bundled small charges into larger purchases: splitting ₹3,840 out of those bundles gave the small-buys figure real ledger rows while keeping every category total and the ₹17,920 left in the bank.
+
 ## The figures
 
 Both pages derive from one ledger in [the finance module](src/lib/finance/index.ts). Each entry has an ID, date in August 2026, title, payee, positive rupee amount, category and type. Budgets and the 30% retention target are demo settings.

@@ -127,7 +127,8 @@
 .button:disabled { opacity: .45; cursor: default; }
 .controls, .form select, .form input { color-scheme: light; }
 .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 16px; }
-.controls label { display: grid; font-size: 14px; margin-right: auto; width: 13.5rem; max-width: 100%; }
+.controls label { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 14px; margin-right: auto; width: 13.5rem; max-width: 100%; }
+.controls select { width: 100%; }
 .controls select, .form input:not([type="radio"], [type="checkbox"]), .form select { min-height: 44px; max-width: 100%; padding: 8px; font: 400 16px var(--font-case), "Courier New", monospace; color: var(--case-card-text); background: var(--case-receipt); border: 1.5px solid var(--case-back-line); border-radius: 2px; }
 
 .filed { margin-top: 14px; font-weight: 700; }
