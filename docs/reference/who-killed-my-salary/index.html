@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Who Killed My Salary?</title>
+<meta name="claude:search" content="A noir detective scroll story about a month's salary. You move a torch around a dark room with the pointer, and scrolling walks you from a chalk outline on a red floor to an evidence board with receipts, suspect photos and red string, where you accuse a suspect and find out who did it. Interactive 3D crime scene, scrollytelling, budget story.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Covered+By+Your+Grace&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:#050504;color-scheme:dark}
+body{background:#050504;color:#efe4cf;font:400 17px/1.5 "Courier Prime","Courier New",monospace;overflow-x:clip}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body::after{content:"";position:fixed;inset:auto 0 0;height:34vh;background:linear-gradient(#0000,#050504d9);pointer-events:none}
+main{z-index:1;position:relative;pointer-events:none}
+section{height:170vh;height:170svh}
+section:last-child,main:not(.open) section:nth-child(8){height:100vh;height:100svh}
+.cap{position:fixed;left:50%;bottom:max(7vh,32px);translate:-50% 0;width:min(88vw,34em);text-align:center;font-size:clamp(17px,1.55vw,23px);line-height:1.4;text-wrap:balance;text-shadow:0 0 14px #000,0 1px 3px #000,0 0 40px #000;opacity:0}
+main:not(.open) section:nth-child(n+9){display:none}
+.cap>div{margin-top:.9em;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+button{pointer-events:auto;min-height:46px;padding:9px 20px 7px;font:700 17px/1 "Courier Prime","Courier New",monospace;color:#1b1510;background:#d9ccb0;border:0;border-radius:2px;cursor:pointer;touch-action:manipulation}
+button:hover,button[aria-pressed=true]{background:#c22a1f;color:#fff3e2}button:focus-visible{outline:3px solid #fff3e2;outline-offset:3px}
+small{display:block;margin-top:.7em;font-size:15px;color:#b9ab91}.t{display:none}
+@media(max-height:500px){.cap{bottom:18px}.cap>div{margin-top:.5em}}
+@media(hover:none){.m{display:none}.t{display:inline}}
+#msg{z-index:2;position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#050504;transition:opacity 1.2s}
+#msg.off{opacity:0;pointer-events:none}
+.flat section{height:auto;padding:12vh 6vw}.flat main section{display:block}.flat button{display:none}.flat .cap{position:static;translate:none;margin:auto;opacity:1!important}
+.flat h1{position:static;width:auto;height:auto;clip-path:none;text-align:center;padding:12vh 6vw 0;font:400 56px/1 "Covered By Your Grace",cursive}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head><body>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="msg" role="status">Finding the torch…</div>
+<h1>Who killed my salary?</h1>
+<main>
+<section><p class="cap">On the 1st of August, ₹95,000 walked into this room.<small>Aim the torch with your <span class="m">mouse</span><span class="t">finger</span>. Scroll to follow the case.</small></p></section>
+<section><p class="cap">By the 31st, ₹52,080 of it was gone. No forced entry. Just an empty envelope.</p></section>
+<section><p class="cap">The rest has an alibi. ₹25,000 was invested, and ₹17,920 is still in the bank.</p></section>
+<section><p class="cap">Rent. Came on the 1st, took ₹22,000 and left a receipt.</p></section>
+<section><p class="cap">Food. Rang the bell three times on the 7th.</p></section>
+<section><p class="cap">The Weekend. Nobody has ever seen it on a Monday.</p></section>
+<section><p class="cap">And one photo nobody has turned over.</p></section>
+<section><div class="cap"><p>₹52,080 is missing. Who took it?</p><div id="who"><button value="rent">Rent</button><button value="food">Food</button><button value="week">The Weekend</button></div></div></section>
+<section><p class="cap" id="told" aria-live="polite">Rent admits to ₹22,000. Lock it up, and ₹30,080 is still missing.</p></section>
+<section><p class="cap" id="paid">No sign of a break-in, though. Paid from account 0095.</p></section>
+<section><p class="cap">The same account on every receipt. The one your salary walked into.</p></section>
+<section><p class="cap">It was you.</p></section>
+<section><div class="cap"><p>In your defence, you also hid ₹25,000 where nobody could spend it.</p><div><button id="again">Accuse someone else</button></div></div></section>
+</main>
+<script type="module" src="room.js"></script>
+</body></html>
