@@ -1,6 +1,8 @@
 # Architecture
 
-VEYRA is a single Next.js App Router page. [Root layout](../src/app/layout.tsx) configures fonts, metadata, the dark body and the global cursor. [Home](../src/app/page.tsx) composes the boot overlay, navbar, ordered page sections and recap modal, and owns the two booleans for boot completion and recap visibility.
+VEYRA is a Next.js App Router site with two routes. [The home page](../src/app/page.tsx) is the "Who Killed My Salary?" story: it loads the story fonts, computes `salaryCase()` and renders [CaseStory](../src/components/case/CaseStory.tsx), whose captions and buttons are HTML. [room.ts](../src/components/case/room.ts) draws the three.js room behind them, drives caption visibility and accusation state through DOM attributes, and returns a cleanup function. The rest of this document describes the dashboard.
+
+ [Root layout](../src/app/layout.tsx) configures fonts, metadata, the dark body and the global cursor. [Dashboard](../src/app/dashboard/page.tsx) composes the boot overlay, navbar, ordered page sections and recap modal, and owns the two booleans for boot completion and recap visibility.
 
 ```mermaid
 flowchart TD

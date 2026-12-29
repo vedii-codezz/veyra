@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deriveFinance, transactions } from "./index.ts";
+import { deriveFinance, salaryCase, transactions } from "./index.ts";
 
 import { formatSignedNumber } from "../utils/currency.ts";
 
@@ -82,4 +82,27 @@ test("Flight to Mumbai breaches Travel and lowers the score", () => {
   assert.equal(travel.status, "exceeded");
   assert.equal(next.river.cashRetained, -6080);
   assert.equal(next.categorySpend.Travel, 24000);
+});
+
+test("the salary case splits August's spending with nothing counted twice", () => {
+  const c = salaryCase();
+  assert.deepEqual(
+    [c.salary, c.totalGone, c.rent, c.food, c.weekend, c.everythingElse, c.invested, c.inBank],
+    [95000, 52080, 22000, 8940, 6630, 14510, 25000, 17920],
+  );
+  assert.equal(c.rent + c.food + c.weekend + c.everythingElse, c.totalGone);
+  const ids = Object.values(c.entries).flat().map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(c.entries.food.some(({ id }) => id === "tx-15"), "weekend brunch belongs to Food");
+  assert.deepEqual([c.rentDay, c.foodCount, c.weekendCount, c.busiestFoodDay, c.busiestFoodCount], [1, 10, 3, 7, 3]);
+});
+
+test("case receipts are printed from the seed, one date and one purchase each", () => {
+  const { receipts } = salaryCase();
+  const rows = receipts.flatMap((receipt) => receipt.rows.map((row) => ({ ...row, printed: receipt.date })));
+  assert.equal(new Set(rows.map(({ entryId }) => entryId)).size, rows.length);
+  for (const row of rows) {
+    assert.equal(row.date, row.printed);
+    assert.equal(row.amount, transactions.find(({ id }) => id === row.entryId).amount);
+  }
 });

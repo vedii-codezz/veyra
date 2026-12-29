@@ -15,6 +15,32 @@
     --accent: #F2B54A;
     --danger: #E5645A;
     --warn: #B9C95B;
+
+    /* Who Killed My Salary: the page, then the paint for the papers the scene draws on canvas. */
+    --case-bg: #050504;
+    --case-ink: #EFE4CF;
+    --case-card: #D9CCB0;
+    --case-card-text: #1B1510;
+    --case-red: #C22A1F;
+    --case-red-text: #FFF3E2;
+    --case-hint: #B9AB91;
+    --case-shadow: #000000;
+    --case-stain: #603E18;
+    --case-photo: #D8CDB6;
+    --case-photo-ink: #1B1714;
+    --case-back: #B9AB8E;
+    --case-back-line: #3C2C1C;
+    --case-question: #96140E;
+    --case-flare: #FFECC8;
+    --case-flare-edge: #FFC88C;
+    --case-streak: #FFE2B4;
+    --case-receipt: #DDD6C6;
+    --case-receipt-ink: #26221F;
+    --case-envelope: #C79D63;
+    --case-envelope-fold: #46280E;
+    --case-envelope-ink: #2A1A0C;
+    --case-marker: #C99A1E;
+    --case-marker-ink: #17130C;
   }
 
   :focus-visible {

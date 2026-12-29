@@ -76,3 +76,14 @@
 - [x] Reduce navigation to five links and Story Recap to four text-only slides.
 - [x] Keep the ledger filter and sticky header. Move budgets and the day scrubber into disclosures.
 - [x] Capture the original and simplified Hero, Universe, Score, Flow and Command at 1280px and 390px.
+
+## Who Killed My Salary · 2026-12-29
+
+- [x] Add `salaryCase()` with tests for the story's amounts, counts and receipts.
+- [x] Port the approved preview to `/` and move the dashboard, unchanged, to `/dashboard`.
+- [x] Install `three@0.170.0`, load the story fonts with `next/font`, add the story colour tokens and a tab icon.
+- [x] Fix a preview bug: the accusation beat could render black because two camera poses started at zero.
+- [ ] Check on a real phone (touch) and in Firefox and Safari.
+- [ ] Decide whether the story should also follow the dashboard's Motion toggle. It follows the system reduced-motion setting only.
+- [ ] Sound.
+

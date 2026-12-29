@@ -1,0 +1,43 @@
+.story { min-height: 100vh; overflow-x: clip; background: var(--case-bg); color: var(--case-ink); font: 400 17px/1.5 var(--font-case), "Courier New", monospace; }
+.story > canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.story > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.story::after { content: ""; position: fixed; inset: auto 0 0; height: 34vh; background: linear-gradient(transparent, color-mix(in srgb, var(--case-bg) 85%, transparent)); pointer-events: none; }
+.beats { position: relative; z-index: 1; pointer-events: none; }
+.beats section { height: 170vh; height: 170svh; }
+.beats section:last-child, .story:not([data-open]) .beats section:nth-child(8) { height: 100vh; height: 100svh; }
+.story:not([data-open]) .beats section:nth-child(n+9) { display: none; }
+.beats [data-cap] { position: fixed; left: 50%; bottom: max(7vh, 32px); translate: -50% 0; width: min(88vw, 34em); text-align: center; font-size: clamp(17px, 1.55vw, 23px); line-height: 1.4; text-wrap: balance; text-shadow: 0 0 14px var(--case-shadow), 0 1px 3px var(--case-shadow), 0 0 40px var(--case-shadow); opacity: 0; }
+.beats [data-cap] > div { margin-top: .9em; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.story button { pointer-events: auto; min-height: 46px; padding: 9px 20px 7px; font: 700 17px/1 var(--font-case), "Courier New", monospace; color: var(--case-card-text); background: var(--case-card); border: 0; border-radius: 2px; cursor: pointer; touch-action: manipulation; }
+.story button:hover, .story button[aria-pressed="true"] { background: var(--case-red); color: var(--case-red-text); }
+.story :focus-visible { outline: 3px solid var(--case-red-text); outline-offset: 3px; }
+.story a { pointer-events: auto; width: 100%; font-size: 15px; color: var(--case-hint); text-decoration: underline; text-underline-offset: 4px; }
+.story a:hover { color: var(--case-red-text); }
+.story small { display: block; margin-top: .7em; font-size: 15px; color: var(--case-hint); }
+.story .touch { display: none; }
+
+.story[data-who="rent"] [data-for]:not([data-for="rent"]),
+.story[data-who="food"] [data-for]:not([data-for="food"]),
+.story[data-who="week"] [data-for]:not([data-for="week"]) { display: none; }
+
+.message { z-index: 2; position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: var(--case-bg); transition: opacity 1.2s, visibility 1.2s; }
+.story[data-state="ready"] .message, .story[data-state="flat"] .message { opacity: 0; visibility: hidden; pointer-events: none; }
+.story:not([data-state="error"]) .message span:last-child, .story[data-state="error"] .message span:first-child { display: none; }
+
+/* No WebGL: the captions become a readable page. */
+.story[data-state="flat"] .beats section:nth-child(n) { display: block; height: auto; padding: 12vh 6vw; }
+.story[data-state="flat"] .beats [data-cap] { position: static; translate: none; margin: auto; opacity: 1; }
+.story[data-state="flat"] button { display: none; }
+.story[data-state="flat"] > h1 { position: static; width: auto; height: auto; clip-path: none; text-align: center; padding: 12vh 6vw 0; font: 400 56px/1 var(--font-case-hand), cursive; }
+
+@media (max-height: 500px) {
+  .beats [data-cap] { bottom: 18px; }
+  .beats [data-cap] > div { margin-top: .5em; }
+}
+@media (hover: none) {
+  .story .mouse { display: none; }
+  .story .touch { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message { transition: none; }
+}

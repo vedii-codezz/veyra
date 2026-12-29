@@ -15,6 +15,7 @@ const textPairs = [
   ["accent", "bg"], ["accent", "surface"],
   ["bg", "accent"], ["bg", "text"], ["bg", "text-secondary"],
   ["danger", "bg"], ["warn", "bg"],
+  ["case-ink", "case-bg"], ["case-hint", "case-bg"], ["case-card-text", "case-card"], ["case-red-text", "case-red"],
 ];
 const unusedPairs = [
   ["danger", "surface"], ["text-secondary", "line"], ["bg", "line"],
