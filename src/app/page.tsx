@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Courier_Prime, Covered_By_Your_Grace } from "next/font/google";
 import { CaseStory } from "@/components/case/CaseStory";
 import { salaryCase } from "@/lib/finance";
@@ -18,8 +17,6 @@ const grace = Covered_By_Your_Grace({
   adjustFontFallback: false,
   fallback: ["cursive"],
 });
-
-export const metadata: Metadata = { title: "Who Killed My Salary? — VEYRA" };
 
 const figures = salaryCase();
 

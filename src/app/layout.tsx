@@ -21,24 +21,25 @@ const themeColor = globalStyles.match(/--bg:\s*(#[\da-f]{6});/i)?.[1];
 
 export const viewport: Viewport = { themeColor };
 
+// Vercel sets this to the production domain on every build, previews included, so shared links never say localhost.
+const siteUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "veyra-psi-eight.vercel.app"}`;
+const title = "Who Killed My Salary? — VEYRA";
+const description =
+  "Your August salary walked into the room. By the 31st most of it was gone. Follow the case by torchlight and accuse a suspect.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://budget-analysis-veyra.vercel.app"),
-  title: "VEYRA — Your Money, In Focus",
-  description:
-    "A cinematic personal finance and budget analysis experience for understanding spending, cash flow, savings and financial behaviour.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
   applicationName: "VEYRA",
   openGraph: {
-    title: "VEYRA — Your Money, In Focus",
-    description:
-      "A cinematic personal finance and budget analysis experience for understanding spending, cash flow, savings and financial behaviour.",
+    title,
+    description,
     siteName: "VEYRA",
     type: "website",
-    images: [{ url: "/veyra-social.png", width: 1200, height: 630, alt: "VEYRA. Your money, in focus." }],
+    images: [{ url: "/veyra-social.jpg", width: 1200, height: 630, alt: "Who Killed My Salary? A chalk outline lit by a torch." }],
   },
-  twitter: {
-    card: "summary_large_image",
-    images: ["/veyra-social.png"],
-  },
+  twitter: { card: "summary_large_image", title, description, images: ["/veyra-social.jpg"] },
 };
 
 export default function RootLayout({

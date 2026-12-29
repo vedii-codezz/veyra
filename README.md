@@ -13,6 +13,8 @@ The story was ported from the approved preview in [docs/reference](docs/referenc
 
 Sound is off until you turn it on with the button in the top corner; the choice is remembered. It is all generated with Web Audio. Back from the dashboard returns to the last beat with the same suspect accused, for the current tab; a fresh visit or reload starts again. On a slow device the render resolution steps down and stays down.
 
+The link preview is [public/veyra-social.jpg](public/veyra-social.jpg), a capture of the opening scene with the title over it. Share links use Vercel's production address (`VERCEL_PROJECT_PRODUCTION_URL`), set in [src/app/layout.tsx](src/app/layout.tsx).
+
 ## Key Features
 
 - **Cinematic Experience:** Deep green palette, subtle film grain, and editorial typography hierarchy.
