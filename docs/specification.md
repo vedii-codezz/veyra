@@ -1,62 +1,23 @@
 # Specification
 
-The criteria below describe observable behavior in the current source. Discrepancies from the deployed audit are recorded in [Verification history](verification-history.md).
+What the current source does. Results of checking it are in [Verification history](verification-history.md).
 
-## Boot sequence
+## Story (`/`)
 
-- [ ] On a fresh mount with Motion High, the overlay advances through six status messages and fills its progress bar to completion before revealing the page.
-- [ ] Clicking the skip button dismisses the overlay. Its label mentions Esc, but the component has no keyboard handler.
-- [ ] If reduced motion is already enabled when the boot effect runs, it calls the completion callback immediately.
+- Thirteen scroll beats tell August 2026 from the seed. The visitor accuses Rent, Food or The Weekend and learns who did it.
+- The torch follows the pointer or finger. Sound is off until switched on.
+- Back from the case file returns to the last beat with the same suspect accused.
+- Without WebGL the captions read as a plain page.
 
-## Hero
+## Case file (`/dashboard`)
 
-- [ ] The August 2026 Financial Matrix shows income, allocated burn, available liquidity and savings velocity. Fresh seed values are ₹95,000, ₹77,080, ₹17,920 and 18.9%, respectively.
-- [ ] Explore Trajectory and Spending Universe link to their section anchors.
-- [ ] The ambient canvas draws particles and pointer-following light. Reduced mode freezes particle drift and reduces the particle count.
+- Four tabs, along the side or along the bottom on a phone. Choosing one shows that sheet from the top and focuses its heading. Back and Forward move between sheets.
+- **Case summary:** four figures that add up, the VEYRA Score out of 100, and what added or took away points.
+- **Evidence:** every entry with a number that does not change. Filter by category. Add evidence validates a name, an amount above zero and a date in August 2026. A new entry slides in at the top, and a stamp lands if it pushes a budget over. Restoring asks first and says how many entries it deletes.
+- **Suspects:** budgets sorted by share used, then the investment target under "Cleared". "Close to the limit" from 90%, the "Over budget" stamp above 100%, "Target met" for investments. A record opens to its entries; closing it returns focus.
+- **Timeline:** drag, tap or use arrow keys, or step a day at a time. Shows spending and investing up to that day separately, and that day's purchases. It opens on the last day with one.
+- Motion stops when the system asks for reduced motion. There is no in-page motion switch.
 
-## Scroll-driven trajectory
+## Out of scope
 
-- [ ] The four steps are You Earned, You Spent, You Saved and Savings Rate. They use finance-store values on render.
-- [ ] High mode pins the section and maps scroll progress to the active step. Pager buttons also select steps.
-- [ ] Reduced mode skips pinning and leaves the pager available.
-- [ ] The Savings Rate panel compares the calculated rate with a fixed 30% benchmark. The current delta formatting and narrative discrepancy remain open.
-
-## Spending Universe
-
-- [ ] The map displays one bubble per seeded budget category, sized by the square root of its spend relative to the largest category.
-- [ ] Hover reveals spend and share information. Clicking a bubble opens its category detail and the return control restores the map.
-- [ ] The detail view includes allocated and spent amounts, transaction count, largest transaction and frequent merchant. Trend and peak-day text are fixed demo values.
-
-## VEYRA Score
-
-- [ ] The section shows the computed score out of 100, the tier and four component metrics. On the current seed the calculation yields 73 and STABLE.
-- [ ] Clicking a signal or pressure point toggles its explanation. Signal titles and most explanatory copy are authored content.
-
-## Cash-Flow River
-
-- [ ] The section shows store income and the four configured branches for essentials, lifestyle, wealth and liquid buffer.
-- [ ] Clicking a branch toggles its detail. Branch amounts are fixed at ₹27,000, ₹19,040, ₹25,000 and ₹23,960 respectively.
-
-## Insights
-
-- [ ] Four cards cover weekend spending, micro-outflows, food budget pacing and recurring commitments, with a corresponding evidence panel.
-- [ ] In High mode scroll progress drives card selection in a pinned section. Pager buttons select cards in either motion mode.
-- [ ] Copy and evidence come from fixed fixtures.
-
-## Financial Command / Add Transaction
-
-- [ ] The command view shows the macro overview, day scrubber, category budget usage and category-filterable ledger.
-- [ ] Changing the scrubber changes cumulative outflows by the day-of-month part of each transaction date.
-- [ ] Add Transaction opens a form with title, merchant, amount and an existing category. The submit handler requires a title and numeric amount and defaults an empty merchant to the title.
-- [ ] Commit Entry stamps the current UTC date, prepends the entry to the in-memory ledger, increments the matching budget's stored spend and closes the form. The current category selection is retained.
-- [ ] When spending exceeds income, savings and the savings rate display zero.
-
-## Story Recap
-
-- [ ] The navbar and command view open the nine-slide August recap.
-- [ ] Segment buttons select slides. Previous, Next and the arrow keys navigate within the slide bounds. Replay returns to the first slide, and the close controls and Escape close the recap.
-- [ ] Income, spend, top budget category, savings and score read store data at render. Weekend uplift and the July comparison are fixed copy.
-
-## Planned boundaries
-
-This phase documents the current client-side demo. The August seed is synthetic. Locally added entries live for the current page session. Backend and durable storage, a public HTTP API, real bank data or integrations, and authentication are outside the current scope. Future improvements are listed in [Tasks](tasks.md).
+The August seed is synthetic. Entries are saved in one browser only. There is no backend, public API, bank connection or sign-in.

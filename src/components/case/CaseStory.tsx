@@ -80,7 +80,7 @@ export function CaseStory({ figures, fonts }: { figures: SalaryCase; fonts: { mo
             <p>In your defence, you also hid {money(invested)} where nobody could spend it.</p>
             <div>
               <button type="button" data-again>Accuse someone else</button>
-              <Link href="/dashboard">See the whole month on the dashboard</Link>
+              <Link href="/dashboard">Open the case file</Link>
             </div>
           </div>
         </section>

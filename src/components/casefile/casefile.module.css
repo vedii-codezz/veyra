@@ -1,0 +1,233 @@
+/* A manila folder open on a dark desk, one warm lamp above it. Paint comes from the story's --case-* tokens. */
+.desk { min-height: 100vh; min-height: 100svh; display: grid; place-items: start center; padding: max(24px, calc((100svh - 672px) / 2)) 24px 24px; overflow-x: clip; font: 400 15px/1.45 var(--font-case), "Courier New", monospace; color: var(--case-card-text);
+  background:
+    radial-gradient(ellipse 60% 55% at 46% 24%, color-mix(in srgb, var(--case-flare-edge) 34%, transparent), transparent 100%),
+    radial-gradient(ellipse 80% 75% at 50% 38%, color-mix(in srgb, var(--case-bg) 30%, transparent) 20%, color-mix(in srgb, var(--case-bg) 96%, transparent) 90%),
+    url(/case/wood.jpg) 0 0 / 700px,
+    var(--case-bg);
+}
+/* The lamp falls away to the desk and the cover. The sheet and tabs sit above it, so their text reads the same top to bottom. */
+.desk::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 75% 85% at 50% 28%, var(--case-flare) 25%, color-mix(in srgb, var(--case-flare-edge) 88%, var(--case-bg)) 62%, color-mix(in srgb, var(--case-flare-edge) 48%, var(--case-bg)) 100%);
+}
+/* a little of the story's cold moonlight on the dark edges */
+.desk::before { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 24% 75% at 0% 22%, color-mix(in srgb, var(--case-moon) 34%, transparent), transparent),
+    radial-gradient(ellipse 20% 60% at 100% 85%, color-mix(in srgb, var(--case-moon) 22%, transparent), transparent);
+}
+/* room for the scrollbar on short sheets too, so nothing shifts sideways */
+:global(html):has(.desk) { scrollbar-gutter: stable; }
+.desk :focus-visible { outline: 3px solid var(--case-question); outline-offset: 3px; }
+.hand { font-family: var(--font-case-hand), cursive; }
+
+.folder { position: relative; display: grid; grid-template-columns: 220px minmax(0, 720px) 132px; width: 100%; max-width: 1072px; }
+/* the folder itself, under the inside cover and the sheets */
+.folder::before { content: ""; position: absolute; inset: -16px 118px -16px -18px; rotate: -.5deg; border-radius: 6px 10px 10px 6px;
+  background:
+    radial-gradient(ellipse 30% 20% at 10% 90%, color-mix(in srgb, var(--case-stain) 45%, transparent), transparent),
+    radial-gradient(ellipse 25% 30% at 80% 8%, color-mix(in srgb, var(--case-stain) 30%, transparent), transparent),
+    linear-gradient(90deg, transparent 221px, color-mix(in srgb, var(--case-shadow) 30%, transparent) 233px, color-mix(in srgb, var(--case-flare) 18%, transparent) 238px, transparent 252px),
+    var(--case-folder);
+  box-shadow: 0 30px 60px color-mix(in srgb, var(--case-shadow) 75%, transparent), inset 0 0 40px color-mix(in srgb, var(--case-stain) 45%, transparent);
+}
+
+.flap { position: relative; padding: 30px 26px 0 4px; color: var(--case-envelope-ink); }
+.flap > p:first-child { display: inline-block; border: 1px solid; padding: 4px 10px; font-size: 13px; }
+.flap > p:nth-child(2) { margin-top: 18px; font-weight: 700; font-size: 26px; line-height: 1.15; text-transform: uppercase; }
+.flap > .hand { margin-top: 36px; font-size: 27px; line-height: 1.1; rotate: -4deg; }
+
+.stack { position: relative; z-index: 5; min-width: 0; }
+/* the other sheets, showing at the edges */
+.stack::before, .stack::after { content: ""; position: absolute; inset: 0; background: var(--case-back); box-shadow: 0 2px 8px color-mix(in srgb, var(--case-shadow) 35%, transparent); }
+.stack::before { rotate: 1.1deg; }
+.stack::after { rotate: -.7deg; background: var(--case-photo); }
+.warning { position: relative; z-index: 3; padding: 8px 12px; background: var(--case-card); }
+
+.sheet { position: relative; z-index: 1; min-height: 660px; height: 100%; padding: 28px 36px 20px;
+  background:
+    linear-gradient(transparent 70%, color-mix(in srgb, var(--case-stain) 5%, transparent)),
+    radial-gradient(ellipse 40% 25% at 92% 96%, color-mix(in srgb, var(--case-stain) 7%, transparent), transparent),
+    radial-gradient(ellipse 35% 30% at 4% 62%, color-mix(in srgb, var(--case-stain) 9%, transparent), transparent),
+    radial-gradient(ellipse 50% 20% at 45% 0%, color-mix(in srgb, var(--case-stain) 10%, transparent), transparent),
+    var(--case-ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--case-shadow) 40%, transparent);
+  animation: slide .34s cubic-bezier(.2, .7, .2, 1) both;
+}
+/* paper grain: the story's paper relief, read as a faint tone */
+.sheet::before { content: ""; position: absolute; inset: 0; background: url(/case/paper-n.jpg) center / cover; filter: grayscale(1) contrast(1.6); mix-blend-mode: multiply; opacity: .1; pointer-events: none; }
+
+.head p { font-size: 14px; color: var(--case-card-text); }
+.head h1 { margin-top: 2px; padding-bottom: 8px; margin-right: 140px; font-size: 28px; line-height: 1.2; text-transform: uppercase; border-bottom: 2px solid; }
+.head + p { margin-top: 24px; }
+
+.photo { position: absolute; top: -12px; right: 18px; width: 120px; padding: 7px 7px 2px; rotate: 4deg; background: var(--case-photo); color: var(--case-photo-ink); box-shadow: 0 5px 12px color-mix(in srgb, var(--case-shadow) 40%, transparent); text-align: center; }
+.photo img { display: block; width: 100%; height: auto; }
+.photo figcaption { font-size: 24px; }
+/* the paper clip */
+.photo::before { content: ""; position: absolute; top: -12px; left: 22px; width: 14px; height: 40px; border: 3px solid var(--case-back-line); border-radius: 8px; rotate: -6deg; }
+
+.ledger { width: 100%; max-width: 500px; margin-top: 18px; border-collapse: collapse; font-size: 17px; }
+.ledger caption { text-align: left; font-size: 14px; color: var(--case-card-text); padding-bottom: 6px; }
+.ledger th { text-align: left; font-weight: 400; }
+.ledger th small { font-size: 14px; color: var(--case-card-text); }
+.ledger th, .ledger td { padding: 4px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
+.ledger td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.ledger tr:last-child > * { font-weight: 700; font-size: 20px; border-bottom: 3px double; border-top: 1px solid; }
+.short { margin-top: 8px; font-weight: 700; }
+
+.finding { margin-top: 18px; }
+.finding h2 { font-size: 16px; text-transform: uppercase; border-bottom: 1px solid; padding-bottom: 4px; }
+.score { margin: 10px 0 2px; font-size: 17px; }
+.score strong { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; }
+.signals h3 { margin-top: 10px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.signals ul { list-style: none; }
+.signals li { margin-top: 6px; }
+.signals li p:first-child { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.signals li p:last-child { font-size: 14.5px; line-height: 1.4; color: var(--case-card-text); }
+
+.closing { display: flex; flex-direction: column; }
+/* the padding holds the corners that the tilt swings out */
+.seal { align-self: flex-end; margin-top: auto; padding: 20px 6px 6px 0; }
+.stamp { padding: 6px 14px 4px; rotate: -11deg; font-size: 22px; font-weight: 700; text-transform: uppercase; color: var(--case-red); border: 3px solid; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--case-ink), inset 0 0 0 3px currentColor; opacity: .88; animation: stamp .22s .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+
+.tabs { position: sticky; top: -138px; align-self: start; z-index: 5; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 150px; }
+.tabs a { position: relative; z-index: 2; min-height: 52px; display: flex; align-items: center; padding: 8px 10px 6px 14px; font-size: 14px; line-height: 1.2; color: var(--case-card-text); background: var(--case-folder); border-radius: 0 10px 10px 0; box-shadow: 3px 3px 10px color-mix(in srgb, var(--case-shadow) 55%, transparent); }
+.tabs a:hover { background: var(--case-card); }
+.tabs a[aria-current="page"] { margin-left: -2px; font-weight: 700; background: var(--case-ink); box-shadow: 4px 3px 10px color-mix(in srgb, var(--case-shadow) 45%, transparent); }
+.tabs a:focus-visible { outline-color: var(--case-flare); }
+
+/* The inside cover's evidence. Positions match the string's viewBox: 220 wide, from the top of the cover. */
+.pinned { font-size: 11px; line-height: 1.35; }
+.cord, .across { position: absolute; fill: none; stroke: var(--case-red); stroke-width: 1.5; pointer-events: none; }
+.cord { top: 0; left: 0; width: 220px; height: 672px; z-index: 1; }
+.across { top: 0; left: 213px; right: 262px; width: calc(100% - 475px); height: 40px; z-index: 6; }
+.envelope, .receipt { position: absolute; box-shadow: 0 5px 10px color-mix(in srgb, var(--case-shadow) 45%, transparent); }
+/* the pins */
+.envelope::before, .receipt::before, .photo::after { content: ""; position: absolute; z-index: 2; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--case-flare-edge), var(--case-red) 45%, var(--case-question)); box-shadow: 1px 2px 3px color-mix(in srgb, var(--case-shadow) 60%, transparent); }
+.envelope { top: 292px; left: 18px; width: 184px; padding: 14px 12px 10px; rotate: -3deg; color: var(--case-envelope-ink); background: linear-gradient(155deg, transparent 49.6%, color-mix(in srgb, var(--case-envelope-fold) 25%, transparent) 50%, transparent 50.6%), var(--case-envelope); }
+.envelope::before { top: 6px; left: 165px; }
+.envelope::after { content: ""; position: absolute; bottom: 4px; left: 69px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--case-flare-edge), var(--case-red) 45%, var(--case-question)); }
+.envelope p:nth-child(2) { font-size: 24px; font-weight: 700; margin: 2px 0 6px; }
+.receipt { top: 428px; left: 26px; width: 156px; padding: 18px 10px 12px; rotate: 3deg; color: var(--case-receipt-ink); background: var(--case-receipt); text-align: center; }
+.receipt::before { top: 3px; left: 61px; }
+.receipt p { display: flex; flex-direction: column; margin-top: 6px; border-top: 1px dashed; padding-top: 6px; }
+.receipt p:first-child { display: block; margin: 0; border: 0; padding: 0; font-weight: 700; }
+.receipt p:nth-last-child(2), .receipt p:not(:first-child):not(:last-child) { flex-direction: row; justify-content: space-between; gap: 6px; text-align: left; }
+.receipt p:nth-last-child(2) { font-weight: 700; }
+.photo::after { top: 12px; left: 3px; }
+
+/* ---------- evidence, suspects, timeline ---------- */
+/* Long sheets: a tilt that suits one screen would swing far out at the foot of a tall page. */
+.long::before { rotate: none; }
+.long .stack::before { rotate: none; translate: 6px 5px; }
+.long .stack::after { rotate: none; translate: -4px 3px; }
+.sheet h1:focus { outline-offset: 6px; }
+
+.lead { margin-top: 14px; }
+.empty { margin-top: 16px; }
+.button { min-height: 44px; padding: 8px 14px 6px; font: inherit; color: var(--case-card-text); background: var(--case-receipt); border: 1.5px solid; border-radius: 2px; cursor: pointer; box-shadow: 1px 2px 4px color-mix(in srgb, var(--case-shadow) 25%, transparent); }
+.primary { color: var(--case-ink); background: var(--case-card-text); border-color: var(--case-card-text); font-weight: 700; }
+.button:disabled { opacity: .45; cursor: default; }
+.controls, .form select, .form input { color-scheme: light; }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 16px; }
+.controls label { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 14px; margin-right: auto; width: 13.5rem; max-width: 100%; }
+.controls select { width: 100%; }
+.controls select, .form input:not([type="radio"], [type="checkbox"]), .form select { min-height: 44px; max-width: 100%; padding: 8px; font: 400 16px var(--font-case), "Courier New", monospace; color: var(--case-card-text); background: var(--case-receipt); border: 1.5px solid var(--case-back-line); border-radius: 2px; }
+
+.filed { margin-top: 14px; font-weight: 700; }
+.crossed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 10px; }
+.crossed a { text-decoration: underline; text-underline-offset: 3px; }
+.over { display: inline-block; flex: none; padding: 4px 10px 2px; rotate: -6deg; font-weight: 700; font-size: 18px; text-transform: uppercase; white-space: nowrap; color: var(--case-red); border: 3px solid; border-radius: 4px; animation: stamp .24s .35s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.pencil { flex: none; font-family: var(--font-case-hand), cursive; font-size: 21px; rotate: -3deg; color: var(--case-back-line); }
+
+.log { width: 100%; margin-top: 16px; border-collapse: collapse; }
+.log caption { text-align: left; font-size: 14px; padding-bottom: 6px; }
+.log th, .log td { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 45%, transparent); }
+.log thead th { font-size: 14px; border-bottom: 1px solid; }
+.log tbody th { font-weight: 700; font-variant-numeric: tabular-nums; }
+.log td:nth-child(2) { white-space: nowrap; }
+.log td:nth-child(3) { width: 100%; overflow-wrap: anywhere; }
+.log small, .bought small { display: block; font-size: 13.5px; }
+.log tr > :last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 0; }
+.new { background: var(--case-card); animation: file-in .45s cubic-bezier(.2, .7, .2, 1) both; }
+
+.dialog { margin: auto; width: min(26rem, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 22px; color: var(--case-card-text); background: var(--case-ink); border: 0; border-radius: 3px; box-shadow: 0 24px 60px color-mix(in srgb, var(--case-shadow) 70%, transparent); }
+.dialog::backdrop { background: color-mix(in srgb, var(--case-bg) 78%, transparent); }
+.dialog h2 { font-size: 19px; line-height: 1.25; text-transform: uppercase; border-bottom: 2px solid; padding-bottom: 6px; margin-bottom: 12px; }
+.form { display: grid; gap: 10px; }
+.form > label { display: grid; gap: 2px; }
+.form fieldset { display: flex; gap: 18px; border: 0; }
+.form fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.form > .check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.form input[type="radio"], .form input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--case-card-text); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+.records { list-style: none; margin-top: 12px; }
+.records > li { border-bottom: 1px solid color-mix(in srgb, var(--case-back-line) 45%, transparent); }
+.records h2, .records h3 { font: inherit; }
+.records .cleared { margin-top: 18px; font-weight: 700; text-transform: uppercase; }
+.records h2 button, .records h3 button { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; padding: 12px 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.records img, .tag { flex: none; width: 56px; rotate: -3deg; }
+.records img { height: auto; padding: 3px 3px 10px; background: var(--case-photo); box-shadow: 0 3px 7px color-mix(in srgb, var(--case-shadow) 35%, transparent); }
+/* an evidence tag: card with a punched hole */
+.tag { height: 34px; margin-block: 8px; background: radial-gradient(circle at 12px 50%, var(--case-ink) 4px, var(--case-back-line) 5px, var(--case-envelope) 6px); clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+.who { display: grid; flex: 1 1 200px; min-width: 0; }
+.record { padding: 0 0 14px; }
+.record ul { list-style: none; margin-bottom: 12px; }
+.record li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) auto; gap: 10px; padding: 5px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
+.record li span:last-child, .bought li > span:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.record p { margin-bottom: 12px; }
+
+.timeline { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 28px; margin-top: 16px; }
+.timeline .lead { margin-top: 0; }
+.line { position: relative; height: 86px; margin-top: 10px; }
+.line input { position: absolute; top: 18px; left: 0; width: 100%; height: 44px; appearance: none; background: linear-gradient(var(--case-red), var(--case-red)) center / calc(100% - 28px) 2px no-repeat; cursor: pointer; touch-action: none; }
+.line input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--case-ink); background: var(--case-card-text); box-shadow: 0 2px 6px color-mix(in srgb, var(--case-shadow) 60%, transparent); }
+.line input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--case-ink); background: var(--case-card-text); }
+.mark, .number { position: absolute; translate: -50% 0; pointer-events: none; }
+.mark { top: 24px; width: 3px; height: 10px; background: var(--case-back-line); }
+.number { top: 62px; font-size: 14px; }
+.steps { display: flex; justify-content: space-between; gap: 10px; }
+.date { margin-top: 18px; font-size: 19px; border-bottom: 1px solid; padding-bottom: 4px; }
+.totals div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
+.totals dd { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bought { list-style: none; margin-top: 14px; }
+.bought li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.notes { padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--case-back-line) 45%, transparent); }
+.notes p { margin-bottom: 22px; font-family: var(--font-case-hand), cursive; font-size: 19px; line-height: 1.25; rotate: -1.5deg; }
+
+@keyframes file-in { from { translate: -34px 0; } }
+@keyframes slide { from { translate: -26px 6px; rotate: -.8deg; } }
+@keyframes stamp { from { scale: 1.7; opacity: 0; } }
+
+@media (max-width: 999px) {
+  .folder { grid-template-columns: minmax(0, 1fr) 132px; max-width: 852px; }
+  .folder::before { background: var(--case-folder); }
+  .flap, .across, .photo::after { display: none; }
+}
+
+/* A phone: the sheet fills the width and the tabs sit along the bottom. */
+@media (max-width: 699px) {
+  .desk::after { opacity: .45; }
+  .desk { display: block; padding: 18px 8px calc(84px + env(safe-area-inset-bottom)); }
+  .folder { display: block; }
+  .folder::before { inset: -10px -4px; }
+  .sheet { padding: 22px 18px 28px; min-height: calc(100svh - 112px); }
+  .head h1 { margin-right: 96px; font-size: 24px; }
+  .timeline { grid-template-columns: minmax(0, 1fr); }
+  .log th, .log td { padding-right: 7px; }
+  .log { font-size: 14px; }
+  .head p { margin-right: 96px; }
+  .photo { right: 6px; top: -8px; width: 86px; padding: 5px 5px 0; }
+  .photo figcaption { font-size: 20px; }
+  .stamp { font-size: 19px; }
+  .tabs { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--case-bg); }
+  .tabs a { justify-content: center; text-align: center; min-height: 56px; padding: 6px 2px 4px; font-size: 13px; border-radius: 0 0 8px 8px; box-shadow: none; }
+  .tabs a[aria-current="page"] { margin-left: 0; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .stamp, .new, .over { animation: none; }
+}

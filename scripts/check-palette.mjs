@@ -9,18 +9,12 @@ const palette = Object.fromEntries(
 );
 
 const textPairs = [
-  ["text", "bg"], ["text", "surface"],
-  ["text-secondary", "bg"], ["text-secondary", "surface"],
-  ["text-muted", "bg"], ["text-muted", "surface"],
-  ["accent", "bg"], ["accent", "surface"],
-  ["bg", "accent"], ["bg", "text"], ["bg", "text-secondary"],
-  ["danger", "bg"], ["warn", "bg"],
+  ["text", "bg"], ["bg", "text-secondary"],
   ["case-ink", "case-bg"], ["case-hint", "case-bg"], ["case-card-text", "case-card"], ["case-red-text", "case-red"],
+  // the case file: the sheets, the folder and the tabs
+  ["case-card-text", "case-ink"], ["case-back-line", "case-ink"], ["case-question", "case-ink"],
+  ["case-card-text", "case-folder"], ["case-envelope-ink", "case-folder"], ["case-envelope-ink", "case-envelope"], ["case-receipt-ink", "case-receipt"], ["case-card-text", "case-receipt"], ["case-ink", "case-card-text"], ["case-red", "case-ink"], ["case-photo-ink", "case-photo"],
 ];
-const unusedPairs = [
-  ["danger", "surface"], ["text-secondary", "line"], ["bg", "line"],
-];
-
 function luminance(hex) {
   const channels = hex.slice(1).match(/../g).map((channel) => {
     const intensity = parseInt(channel, 16) / 255;
@@ -39,10 +33,6 @@ for (const pair of textPairs) {
   const ratio = contrast(pair);
   console.log(pair.join(" on "), ratio.toFixed(2), "AA");
   assert.ok(ratio >= 4.5, pair.join(" on "));
-}
-
-for (const pair of unusedPairs) {
-  console.log(pair.join(" on "), contrast(pair).toFixed(2), "unused");
 }
 
 function checkSource(path) {

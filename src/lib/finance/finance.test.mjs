@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deriveFinance, salaryCase, transactions } from "./index.ts";
+import { budgetVerdict, deriveFinance, exhibits, lastPurchaseDay, marginNotes, salaryCase, scoreNotes, spentByDay, transactions } from "./index.ts";
 
 import { formatSignedNumber } from "../utils/currency.ts";
 
 const metrics = deriveFinance(transactions);
 
-test("river balances to income, with cash retained as its liquid buffer", () => {
-  assert.equal(Object.values(metrics.river).reduce((total, amount) => total + amount, 0), metrics.income);
-  assert.equal(metrics.river.cashRetained, metrics.cashRetained);
+test("cash retained is income less spending and investing", () => {
+  assert.equal(metrics.cashRetained, metrics.income - metrics.consumption - metrics.invested);
   assert.equal(metrics.cashRetained, 17920);
 });
 
@@ -27,14 +26,13 @@ test("micro insight is backed by 14 expenses below 300 totalling 3840", () => {
   assert.equal(metrics.microPurchases.share, 3840 / metrics.consumption * 100);
 });
 
-test("a one-off can create a deficit without changing food pacing or stability", () => {
+test("a one-off can create a deficit without changing stability", () => {
   const next = deriveFinance([...transactions, {
     id: "test-one-off", amount: 24000, type: "expense", category: "Food & Dining",
     date: "2026-08-31", title: "One-off meal", merchant: "Test", oneOff: true,
   }]);
   assert.equal(next.cashRetained, -6080);
   assert.ok(next.cashRetainedRate < 0);
-  assert.equal(next.foodPacingPct, metrics.foodPacingPct);
   assert.equal(next.health.signals.find(({ id }) => id === "stability").points,
     metrics.health.signals.find(({ id }) => id === "stability").points);
   assert.equal(next.budgetUsage.find(({ category }) => category === "Food & Dining").status, "exceeded");
@@ -80,8 +78,7 @@ test("Flight to Mumbai breaches Travel and lowers the score", () => {
   const travel = next.budgetUsage.find(({ category }) => category === "Travel");
   assert.equal(travel.percentage, 480);
   assert.equal(travel.status, "exceeded");
-  assert.equal(next.river.cashRetained, -6080);
-  assert.equal(next.categorySpend.Travel, 24000);
+  assert.equal(travel.spent, 24000);
 });
 
 test("the salary case splits August's spending with nothing counted twice", () => {
@@ -105,4 +102,67 @@ test("case receipts are printed from the seed, one date and one purchase each", 
     assert.equal(row.date, row.printed);
     assert.equal(row.amount, transactions.find(({ id }) => id === row.entryId).amount);
   }
+});
+
+test("score notes only claim what the figures show", () => {
+  const notes = (entries) => scoreNotes(deriveFinance(entries), String);
+  const seed = notes(transactions);
+  assert.equal(seed.retention.note, "You kept 18.9% of your income in the bank. The target is 30%.");
+  assert.equal(seed.budget.note, "You stayed within budget in all 10 categories.");
+  assert.equal(seed.investment.note, "You invested 25000, meeting your 25000 target.");
+  const over = notes([...transactions, { id: "x", title: "x", merchant: "x", amount: 90000, category: "Other", type: "expense", date: "2026-08-20" }]);
+  assert.match(over.retention.note, /nothing was left over/);
+  assert.equal(over.budget.note, "You stayed within budget in 9 of 10 categories.");
+  const none = notes([]);
+  assert.match(none.retention.note, /No money came in/);
+  assert.match(none.stability.note, /No money came in/);
+  assert.equal(none.investment.note, "You invested 0 of your 25000 monthly target.");
+});
+
+const added = (id, date, amount = 10) => ({ id, title: id, merchant: id, amount, category: "Other", type: "expense", date });
+
+test("the running total splits spending from investing and ends where the summary does", () => {
+  const last = lastPurchaseDay(transactions);
+  assert.equal(last, 23);
+  assert.equal(spentByDay(transactions, 31).spent, metrics.consumption);
+  assert.equal(spentByDay(transactions, 31).invested, metrics.invested);
+  assert.deepEqual(spentByDay(transactions, 1), { spent: 22000, invested: 0, purchases: transactions.filter(({ id }) => id === "tx-01") });
+});
+
+test("evidence numbers stay put when entries are added", () => {
+  const seed = exhibits(transactions);
+  assert.equal(seed.length, transactions.length);
+  assert.equal(seed.at(-1).number, 1);
+  // the store prepends, newest first
+  const next = exhibits([added("second", "2026-08-02"), added("first", "2026-08-30"), ...transactions]);
+  assert.deepEqual(next.slice(0, 2).map(({ number, entry }) => [number, entry.id]), [[35, "second"], [34, "first"]]);
+  assert.deepEqual(next.slice(2), seed);
+});
+
+test("budget verdicts: close from 90%, over only above the limit, investing is a target", () => {
+  const verdict = (spent, category = "Other") => budgetVerdict({ category, spent, allocated: 100 });
+  assert.deepEqual([89.99, 90, 100, 100.01].map((spent) => verdict(spent)), [null, "close", "close", "over"]);
+  assert.deepEqual([99, 100, 200].map((spent) => verdict(spent, "Investments & Savings")), [null, "met", "met"]);
+});
+
+test("margin notes read their figures and cope with nothing to compare", () => {
+  const notes = marginNotes(metrics, String);
+  assert.equal(notes[1], "14 buys under 300: 7.4% of spending.");
+  const empty = marginNotes(deriveFinance([]), String);
+  assert.match(empty[0], /can't be compared/);
+  assert.equal(empty[3], "0 subscriptions: 0.");
+});
+
+test("daily extras divide by every weekend day and weekday in August, not the days so far", () => {
+  assert.equal(Math.round(metrics.weekendAvg), 571); // 10 weekend days
+  assert.equal(Math.round(metrics.weekdayAvg), 624); // 21 weekdays
+  const lunch = { id: "late", title: "Lunch", merchant: "Cafe", amount: 210, category: "Food & Dining", type: "expense", date: "2026-08-31" };
+  const next = deriveFinance([lunch, ...transactions]);
+  assert.equal(next.weekdayAvg, metrics.weekdayAvg + 10);
+  assert.equal(next.weekendAvg, metrics.weekendAvg);
+});
+
+test("the food note states what was spent and forecasts nothing", () => {
+  assert.equal(marginNotes(metrics, String)[2], "Food: 8940 spent of the 12000 budget.");
+  assert.doesNotMatch(marginNotes(metrics, String).join(" "), /pace|would|yet/);
 });

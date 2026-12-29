@@ -1,20 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 const globalStyles = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
 const themeColor = globalStyles.match(/--bg:\s*(#[\da-f]{6});/i)?.[1];
@@ -48,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="bg-background text-foreground font-sans antialiased">
+    <html lang="en">
+      <body className="bg-background text-foreground antialiased">
         <main className="relative z-10">{children}</main>
       </body>
     </html>

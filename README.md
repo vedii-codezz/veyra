@@ -9,7 +9,16 @@
 ## Routes
 
 - `/` — **Who Killed My Salary?**, a scroll story about August 2026 told in a torch-lit three.js room. You accuse a suspect and find out who did it. It always uses the August seed, never entries you add. Without WebGL the captions read as a plain page.
-- `/dashboard` — the VEYRA dashboard, previously the home page.
+- `/dashboard` — the case file on August: a manila folder with four sheets, each with its own link (`#summary`, `#evidence`, `#suspects`, `#timeline`).
+
+| Sheet | What it shows |
+| --- | --- |
+| Case summary | Money in, money gone, invested, still in the bank, and the VEYRA Score with what added and took away points. |
+| Evidence | Every transaction, numbered. Filter by category, **Add evidence**, or **Restore the original file**, which deletes your own entries after asking. |
+| Suspects | One record per budget, most used first and the investment target last, with its entries. A red stamp marks a budget that added entries push over. |
+| Timeline | August as a line: what had been spent by any day, what was bought on it, and margin notes. |
+
+Every figure comes from the finance store, so added entries change all four. They are saved in your browser only.
 
 The story was ported from the approved preview in [docs/reference](docs/reference/who-killed-my-salary/README.md). The scene is [src/components/case/room.ts](src/components/case/room.ts); its figures come from `salaryCase()` in [the finance module](src/lib/finance/index.ts). Account 0095 is an invented story clue.
 
@@ -17,23 +26,9 @@ Sound is off until you turn it on with the button in the top corner; the choice 
 
 The link preview is [public/veyra-social.jpg](public/veyra-social.jpg), a capture of the opening scene with the title over it. Share links use Vercel's production address (`VERCEL_PROJECT_PRODUCTION_URL`), set in [src/app/layout.tsx](src/app/layout.tsx).
 
-## Key Features
-
-- **Cinematic Experience:** Deep green palette, subtle film grain, and editorial typography hierarchy.
-- **Pure Financial Calculation Engine:** Decoupled mathematical modules for cash retention, burn pace, category budgeting, and composite VEYRA SCORE health indexing.
-- **Scroll-Driven Financial Storytelling:** GSAP ScrollTrigger pinned narrative.
-- **Interactive Command Center:** Asymmetric macro overview, category allocation adherence, and capital deployment ledger with browser-local transaction recording.
-- **Centralized Animation Pipeline:** Coordinated GSAP and Framer Motion integration with Lenis smooth scrolling.
-- **Desktop Contextual Cursor:** Interactive dynamic cursor with mode indicators (`EXPLORE`, `INSPECT`, `ADD`).
-- **Accessibility & Performance:** Native reduced-motion support, clean mobile responsiveness, and zero unnecessary visual bloat.
-
 ## Tech Stack
 
-- **Framework:** Next.js (App Router, TypeScript)
-- **Styling:** Tailwind CSS + Custom Design Tokens
-- **State Management:** Zustand
-- **Motion & Scroll:** GSAP, ScrollTrigger, Framer Motion, Lenis
-- **Icons:** Lucide React
+Next.js (App Router, TypeScript), Zustand, three.js for the story, CSS modules. Tailwind supplies only the base reset.
 
 ## Getting Started
 
@@ -52,35 +47,26 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Case study: reconciling the August demo
 
-The hero, river, and story previously used independent totals and examples. VEYRA now derives those views from one ledger in [the finance module](src/lib/finance/index.ts). Each entry has an ID, ISO calendar date, title, merchant, positive rupee amount, category and type. One-offs and recurring entries can be marked separately. Category caps and the cash retention target are demo settings. Monthly income comes from income entries. The form saves user entries locally and Reset demo data restores the original ledger. The date defaults to today within August 2026 and to the nearest valid date outside the demo month.
+The first version's sections used their own totals and examples. Both pages now derive from one ledger. The original sample also bundled small charges into larger purchases: splitting ₹3,840 out of those bundles gave the small-buys figure real ledger rows while keeping every category total and the ₹17,920 left in the bank.
 
-### Metrics
+## The figures
 
-| Metric | Calculation |
+Both pages derive from one ledger in [the finance module](src/lib/finance/index.ts). Each entry has an ID, date in August 2026, title, payee, positive rupee amount, category and type. Budgets and the 30% retention target are demo settings.
+
+| Figure | Calculation |
 | --- | --- |
-| Consumption and invested | Sum expense entries and investment entries respectively. Income is the sum of income entries. |
-| Cash retained and its rate | Income minus consumption and invested. Divide by income for the rate. The benchmark delta subtracts the 30% retention target and is displayed in percentage points. |
-| Saved + invested | Divide cash retained plus invested by income. |
-| Cash-Flow River | Essentials include housing, transport, and health. Lifestyle includes every other expense. Wealth is invested, and the liquid buffer is cash retained. Together the four buckets equal income, including when cash retained is negative. |
-| Budget usage and scrubber | Usage compares each category’s outflows with its cap. The scrubber sums expense and investment entries through the selected date. |
-| Weekend premium | Discretionary expenses are lifestyle expenses excluding one-offs and recurring bills. Divide each group’s spend by its weekend or weekday calendar-day count through the latest non-one-off expense, including zero-spend days. The premium is (weekend average ÷ weekday average − 1) × 100. A zero weekday average has no percentage comparison. |
-| Micro purchases | Count and sum expense entries below ₹300. Divide their total by consumption for the share. |
-| Food pacing | Sum food expenses excluding one-offs and divide by elapsed days. Multiply by the month length for a projection. Divide the projection by the food cap for its projected usage. |
-| Recurring subscriptions | Count and sum recurring expense entries in Subscriptions & SaaS. |
+| Money in, money gone, invested | Sums of income, expense and investment entries. |
+| Still in the bank | Money in less money gone and invested. |
+| Budget used | A category's spending and investing divided by its budget. From 90% it is close to the limit; above 100% it is over. Investments is a target, not a limit. |
+| Extra spending | Expenses outside housing, transport and health that are neither one-off nor recurring. |
+| Weekends and weekdays | Extra spending divided by all of August's weekend days (10) and weekdays (21). |
+| Small buys | Expenses under ₹300. |
 
-The score starts at **50 points**, made up of reference points of 25 for savings, 10 for budget, and 7.5 each for stability and goals. Each displayed signal subtracts its reference points from the rounded earned points below. The baseline plus those signed adjustments equals the score:
+The score starts at **50**: reference points of 25 for money kept, 10 for budgets, and 7.5 each for extra spending and investing. Each earns up to 35, 25, 20 and 20 points, and adds or takes away the difference from its reference.
 
-- **35 points** for cash retained rate divided by the 30% target, bounded between zero and one.
-- **25 points** for the fraction of monitored categories at or below their caps.
-- **20 points** for expense stability. The fraction starts at one and falls linearly to zero as discretionary spend reaches 40% of income.
-- **20 points** for investment contributions divided by the monthly investment cap, capped at one.
-
-### Technical decision
-
-The original sample bundled small charges into larger purchases. Splitting ₹3,840 out of those bundles gives the micro-purchase claim real ledger rows while preserving category totals and the opening demo’s ₹17,920 cash retained. Weekend averages use calendar days through the latest regular expense, so the story and insight reflect the corrected ledger instead of the old illustrative averages.
-
-Run the finance assertions with Node 22.18 or later:
+Run the checks with Node 22.18 or later:
 
 ```bash
-node --test src/lib/finance/finance.test.mjs
+node --test src/lib/finance/finance.test.mjs src/components/case/timing.test.mjs
+node scripts/check-palette.mjs
 ```

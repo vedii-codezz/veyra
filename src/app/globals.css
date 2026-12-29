@@ -5,16 +5,11 @@
 @layer base {
   :root {
     color-scheme: dark;
-    accent-color: var(--text-secondary);
     --bg: #0E0E10;
-    --surface: #1C1C20;
     --line: #3A3A40;
     --text-muted: #8E8E96;
     --text-secondary: #C9C9CF;
     --text: #F4F1EA;
-    --accent: #F2B54A;
-    --danger: #E5645A;
-    --warn: #B9C95B;
 
     /* Who Killed My Salary: the page, then the paint for the papers the scene draws on canvas. */
     --case-bg: #050504;
@@ -41,15 +36,14 @@
     --case-envelope-ink: #2A1A0C;
     --case-marker: #C99A1E;
     --case-marker-ink: #17130C;
+    /* the case file: old manila, and the story's moonlight */
+    --case-folder: #A28E6C;
+    --case-moon: #7FA0CF;
   }
 
   :focus-visible {
     outline: 1px solid var(--text-secondary);
     outline-offset: 3px;
-  }
-
-  input::placeholder {
-    color: var(--text-muted);
   }
 
   * {
@@ -62,7 +56,6 @@
     scroll-behavior: smooth;
     background-color: var(--bg);
     color: var(--text);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -101,61 +94,8 @@
   }
 }
 
-/* Subtle Film Grain Noise Texture */
-.bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
-}
-
-/* Typography masking utilities */
-.text-mask-reveal {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-}
-
-@layer components {
-  .editorial-section {
-    border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
-    padding-block: 72px;
-    scroll-margin-top: 4.75rem;
-  }
-
-  .editorial-inner {
-    @apply mx-auto max-w-7xl px-6 sm:px-8 md:px-12 lg:px-16;
-  }
-
-  .editorial-title {
-    @apply mt-4 text-4xl font-extralight leading-[1.05] tracking-tightest md:text-5xl lg:text-7xl;
-    max-width: 60ch;
-    overflow-wrap: anywhere;
-  }
-
-  .editorial-number {
-    @apply text-5xl font-light tabular-nums tracking-tightest sm:text-6xl md:text-7xl;
-    overflow-wrap: anywhere;
-  }
-
-  .editorial-link {
-    @apply cursor-pointer text-sm text-foreground-muted hover:text-foreground;
-  }
-
-  .editorial-inner p, dialog p {
-    max-width: 60ch;
-  }
-
-  .ledger-header {
-    top: 4.75rem;
-  }
-
-  @media (min-width: 640px) {
-    .ledger-header { top: 3rem; }
-  }
-
-  @media (min-width: 768px) {
-    .editorial-section { padding-block: 120px; scroll-margin-top: 3rem; }
   }
 }

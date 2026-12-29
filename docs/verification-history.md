@@ -143,3 +143,26 @@ Vercel project `veyra` (Hobby plan), connected to GitHub; a merge to `main` depl
 Checked signed out in headless Google Chrome at 1280 × 720 and 390 × 844: `/` and `/dashboard` load; all three accusations; the sound switch; Back from the dashboard; adding a transaction, still listed after a reload; the preview image at its public address; no console errors.
 
 Not checked: how a link preview renders in real chat or social apps, a real phone, Firefox, Safari, screen readers, how the sound feels.
+
+## Case file · 2026-12-29 · branch `case-file`
+
+Checked in headless Google Chrome on Linux at 1280 × 720 and 390 × 844, on a production build.
+
+- 20 tests, the palette check, lint and the build passed after the old dashboard and its packages were removed. `next` and `three` did not change version.
+- By mouse, touch (emulated) and keyboard at both sizes: every tab, adding, filtering and restoring evidence, the over-budget stamp, opening and closing records, and dragging, tapping and arrow keys on the timeline. No console errors, no sideways scroll, no motion under reduced motion.
+- Two entries made on the live dashboard, copied into the local build, were listed and counted, and stayed saved after another was added.
+- Back to the story kept the accusation, including after reloading a sheet. Jumping one, two or three entries forward showed the right sheet. Back and Forward between sheets did not reload.
+- All 13 story beats match the previous build apart from the link's text on the last one.
+- Found and fixed on the way: separate routes per sheet could leave a sheet on screen at `/` after quick Back presses; plain anchor links made Back reload the page.
+- Not checked: a real phone, Firefox, Safari, screen readers.
+
+## Case file fixes · 2026-12-29 · before merging `case-file`
+
+Production build, headless Google Chrome on Linux, at 1280 × 720, 390 × 844 and 1920 × 1080.
+
+- 22 tests, the palette check, lint and the build passed.
+- Sheet, story and fast-Back checks passed with no console errors.
+- The "Case closed" stamp touched no text at seven widths with five sets of entries. It had covered a score line whenever the points moved between columns.
+- The folder and tabs sat at the same position on all four sheets, with scrollbars shown.
+- Weekend and weekday extras are now divided by all 10 weekend days and 21 weekdays of August: ₹571 and ₹624 on the original entries.
+- Not checked: a real phone, Firefox, Safari, screen readers.
