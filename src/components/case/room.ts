@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import type { SalaryCase } from "@/lib/finance";
 import { formatCurrency } from "@/lib/utils/currency";
+import { createSound } from "./sound";
+import { createCues, createGovernor } from "./timing";
 
 export type Suspect = "rent" | "food" | "week";
 type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -17,6 +19,9 @@ const CASE: Record<Suspect, { at: [number, number]; slip: string }> = {
   food: { at: [0, 1.86], slip: "f2" },
   week: { at: [.92, 1.79], slip: "w1" },
 };
+
+const accusedKey = "veyra-case-accused";
+let visited = false; // true once the story has run in this document, so a later mount can only be Back or Forward
 
 // Builds the room inside `container`, which holds the captions as HTML. Returns a function that tears it all down.
 export function createRoom(container: HTMLElement, figures: SalaryCase, fonts: { mono: string; hand: string }) {
@@ -274,6 +279,7 @@ const K = [
   { p: V(.03, 1.18, 1.22), l: V(.03, 1.11, 0), a: V(.02, 1.18, 0), w: .55 },
   { p: V(0, 3.05, 6.55), l: V(0, 0, 3.02), a: V(0, 0, 3.25), w: 3.35 },
 ];
+const sound = createSound(container.querySelector<HTMLButtonElement>('[data-sound]')!, signal);
 // The accused's photo, then their receipt.
 const aim = (who: Suspect) => {
   const [x, y] = CASE[who].at, [u, v] = SLIPS[CASE[who].slip];
@@ -282,9 +288,14 @@ const aim = (who: Suspect) => {
 };
 // Both need a real pose before anyone is accused: left at zero, a scroll resting exactly on beat 7 puts NaN in the camera.
 aim('rent');
-const accuse = (who: Suspect) => {
+// Remembered for this tab, so Back from the dashboard finds it.
+const mark = (who: Suspect) => {
   aim(who); container.dataset.who = who; container.dataset.open = '';
-  container.querySelectorAll<HTMLButtonElement>('button[value]').forEach(b => b.setAttribute('aria-pressed', String(b.value === who))); read();
+  container.querySelectorAll<HTMLButtonElement>('button[value]').forEach(b => b.setAttribute('aria-pressed', String(b.value === who)));
+  try { sessionStorage.setItem(accusedKey, who); } catch { /* Back then returns to the question */ }
+};
+const accuse = (who: Suspect) => {
+  mark(who); read(); sound.play('thud');
   grip = 0; scrollTo({ top: secs[0].offsetHeight * 8, behavior: still ? 'instant' : 'smooth' });
 };
 const ease = (x: number) => x * x * x * (x * (6 * x - 15) + 10), tanV = Math.tan(camera.fov * Math.PI / 360);
@@ -297,6 +308,17 @@ const pose = (x: number) => {
 const ps = Array.from(container.querySelectorAll<HTMLElement>('[data-cap]')), secs = Array.from(container.querySelectorAll('section'));
 let lastX = 0, lastY = 0, where = 0, cur = 0, seen = 0, grip = 0; const mouse = new THREE.Vector2(), ray = new THREE.Raycaster(), hit = V(0, 0, 2), goal = V(0, 0, 2);
 const read = () => { const y = scrollY, h = secs[0].offsetHeight; where = y / h; };
+// Only Back and Forward restore it. A fresh visit or a reload starts again.
+// (A document that began on another page can only have reached the story that way: nothing links to it.)
+const entered = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+const returning = visited || entered?.type === 'back_forward' || (!!entered && new URL(entered.name).pathname !== location.pathname);
+visited = true;
+let restored: Suspect | null = null;
+try {
+  if (returning) restored = sessionStorage.getItem(accusedKey) as Suspect | null; else sessionStorage.removeItem(accusedKey);
+} catch { /* nothing was remembered */ }
+const returnToEnd = () => { if (restored && restored in CASE) { mark(restored); scrollTo({ top: secs[0].offsetHeight * (secs.length - 1), behavior: 'instant' }); } };
+returnToEnd();
 // the pointer leaving the page (for the chat, say) must not leave the beam stuck off screen
 let away = true; for (const [t, ev] of [[document.documentElement, 'pointerleave'], [window, 'blur']] as const) t.addEventListener(ev, () => { away = true; seen = 0; }, { signal });
 addEventListener('scroll', () => { read(); grip *= .93; }, { passive: true, signal });
@@ -322,7 +344,8 @@ let W = 0, H = 0, dpr = Math.min(devicePixelRatio, small ? 1.75 : 1.75);
 const size = () => { W = innerWidth; H = innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); rt.setSize(W * dpr | 0, H * dpr | 0); post.uniforms.r.value.set(W, H); dustM.uniforms.px.value = H * dpr / 420; camera.aspect = W / H; camera.updateProjectionMatrix(); read(); };
 addEventListener('resize', size, { signal });
 
-let T = 0, last = 0, start = -1, slow = 0;
+let T = 0, last = -1, start = -1;
+const governor = createGovernor();
 const frame = (now: number, dt: number) => {
   T = still ? 0 : now; const k = (r: number) => dt === Infinity ? 1 : 1 - Math.exp(-r * dt);
   cur += (where - cur) * k(still ? 60 : 5); const x = pose(cur);
@@ -352,22 +375,31 @@ const frame = (now: number, dt: number) => {
   ps.forEach((p, i) => { const o = Math.max(0, Math.min(1, (.42 - Math.abs(x - i)) / .16)); p.style.opacity = String(o); p.style.visibility = o > .05 || !p.querySelector('button') ? '' : 'hidden'; });
   post.uniforms.t.value = T; renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(qs, qc);
 };
+let cues: ReturnType<typeof createCues>;
+const tick = (ms: number) => {
+  if (start < 0) start = ms;
+  if (last < 0) last = ms;
+  const elapsed = (ms - last) / 1000; last = ms;
+  if (governor.slow(elapsed) && dpr > .8) { dpr = Math.max(.8, dpr * .8); size(); }   // drop resolution before dropping frames, and never climb back
+  frame((ms - start) / 1000, Math.min(.1, elapsed));
+  cues(cur, where).forEach(sound.play);
+};
+// Nothing is drawn while the tab is hidden.
+const run = () => { last = -1; governor.reset(); renderer.setAnimationLoop(document.hidden ? null : tick); };
 (async () => {
   try {
     await Promise.all([buildPapers(), ...waits]);
     if (dead) return;
+    returnToEnd();   // again: the browser may have restored its own scroll position meanwhile
     size(); frame(0, Infinity); moon.shadow.autoUpdate = false; container.dataset.state = 'ready';
-    renderer.setAnimationLoop(ms => {
-      if (start < 0) { start = last = ms; } const dt = Math.min(.1, (ms - last) / 1000); last = ms;
-      if (dt > .03) slow++; else slow = Math.max(0, slow - 1);
-      if (slow > 40 && dpr > .8) { dpr = Math.max(.8, dpr * .8); slow = 0; size(); }   // drop resolution before dropping frames
-      frame((ms - start) / 1000, dt);
-    });
+    cues = createCues(cur);
+    document.addEventListener('visibilitychange', run, { signal });
+    run();
   } catch (e) { if (!dead) { container.dataset.state = 'error'; console.error(e); } }
 })();
 
 return () => {
-  dead = true; events.abort(); renderer.setAnimationLoop(null); document.body.style.cursor = '';
+  dead = true; events.abort(); sound.dispose(); renderer.setAnimationLoop(null); document.body.style.cursor = '';
   scene.traverse(o => { if (o instanceof THREE.Mesh || o instanceof THREE.Points) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
   textures.forEach(t => t.dispose()); moon.dispose(); torch.dispose(); rt.dispose(); post.dispose(); quad.geometry.dispose();
   renderer.dispose(); renderer.forceContextLoss(); canvas.remove();

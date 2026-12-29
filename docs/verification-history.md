@@ -122,3 +122,16 @@ Checked in headless Google Chrome on Linux with an Intel GPU, at 1280 × 720 and
 - In an emulated touch device the hint said "finger" and tapping the Food photo accused it.
 - Not checked: a physical touch device, Firefox, Safari, frame rate on weaker hardware, screen reader output.
 
+## Story sound, Back and slow devices · 2026-12-29
+
+Checked in headless Google Chrome on Linux (Intel GPU) at 1280 × 720 and 390 × 844, on a production build.
+
+- 15 tests (`node --test src/lib/finance/*.test.mjs src/components/case/*.test.mjs`), the palette check, lint and the production build passed.
+- With the sound button hidden, all 13 beats and all three accusations differed from the previous build by 0.000% of pixels.
+- Sound, measured through an analyser: off by default with no audio context; the switch works by mouse, Enter and Space; a remembered "on" stays silent until a click or key; suspended when the tab is hidden; every context closed on leaving for the dashboard; the thud, rustle, string and near silence each changed the level or their frequency band. Nobody has listened to it.
+- Back returned to the last beat with the right suspect after each accusation, after Forward then Back, and after reloading the dashboard. A reload or fresh visit to the story started unaccused.
+- Software WebGL at 2× density stepped 2240 → 1792 → 1433 → 1146 → 1024 px wide and did not climb back. The GPU stayed at full width at 1× and stepped once, to 1792 px, at 2×, where it averages about 26 ms a frame.
+- The hidden tab was simulated by overriding `document.hidden`.
+- A scroll that jumps straight past the photo can turn it over within the near silence, not after a full second of it.
+- Not checked: how the sound feels, a real phone (including the iOS silent switch), Firefox, Safari, screen readers.
+

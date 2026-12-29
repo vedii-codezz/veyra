@@ -85,5 +85,13 @@
 - [x] Fix a preview bug: the accusation beat could render black because two camera poses started at zero.
 - [ ] Check on a real phone (touch) and in Firefox and Safari.
 - [ ] Decide whether the story should also follow the dashboard's Motion toggle. It follows the system reduced-motion setting only.
-- [ ] Sound.
+- [x] Sound.
+
+### Follow-up · 2026-12-29
+
+- [x] Generated sound, off by default, with a keyboard-accessible switch.
+- [x] Back from the dashboard returns to the last beat with the accusation made.
+- [x] Lower render resolution after about a second of slow frames; stop drawing in a hidden tab.
+- [ ] Listen to the sound on real speakers and headphones and tune the levels.
+- [ ] Holding the photo back for a full second of silence on a fast scroll would change the animation; not done.
 
