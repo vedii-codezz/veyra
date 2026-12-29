@@ -298,10 +298,6 @@ export function marginNotes(m: ReturnType<typeof deriveFinance>, money: (value: 
   ];
 }
 
-export function outflowsThroughDay(entries: Transaction[], day: number) {
-  return sum(entries.filter((entry) => entry.type !== "income" && dayOfMonth(entry.date) <= day));
-}
-
 export function deriveFinance(entries: Transaction[]) {
   const expenses = entries.filter((entry) => entry.type === "expense");
   const investments = entries.filter((entry) => entry.type === "investment");
@@ -311,15 +307,7 @@ export function deriveFinance(entries: Transaction[]) {
   const deployed = sum([...expenses, ...investments]);
   const cashRetained = Math.round((income - deployed) * 100) / 100;
   const cashRetainedRate = percent(cashRetained, income);
-  const savedAndInvestedRate = percent(invested + cashRetained, income);
-  const essentials = expenses.filter((entry) => essentialCategories.has(entry.category));
   const lifestyle = expenses.filter((entry) => !essentialCategories.has(entry.category));
-  const river = {
-    essentials: sum(essentials),
-    lifestyle: sum(lifestyle),
-    invested,
-    cashRetained,
-  };
   const categorySpend = Object.fromEntries(budgets.map(({ category }) => [
     category, sum(entries.filter((entry) => entry.type !== "income" && entry.category === category)),
   ]));
@@ -340,28 +328,21 @@ export function deriveFinance(entries: Transaction[]) {
   const weekendAvg = sum(discretionary.filter((entry) => isWeekend(entry.date))) / (weekendDays || 1);
   const weekdayAvg = sum(discretionary.filter((entry) => !isWeekend(entry.date))) / (elapsedDays - weekendDays || 1);
   const weekendPremiumPct = weekdayAvg > 0 ? (weekendAvg / weekdayAvg - 1) * 100 : null;
-  const weekendDescription = (format: (value: number) => string) =>
-    `Saturday & Sunday discretionary spend averaged ${format(weekendAvg)} per day vs ${format(weekdayAvg)} on weekdays.`;
   const microEntries = expenses.filter((entry) => entry.amount < microThreshold);
   const microTotal = sum(microEntries);
   const microPurchases = { entries: microEntries, count: microEntries.length, total: microTotal, share: percent(microTotal, consumption) };
   const foodDaily = sum(expenses.filter((entry) => entry.category === "Food & Dining" && !entry.oneOff)) / elapsedDays;
   const foodForecast = foodDaily * monthDays;
   const foodCap = budgets.find((budget) => budget.category === "Food & Dining")!.allocated;
-  const foodPacingPct = percent(foodForecast, foodCap);
   const recurring = expenses.filter((entry) => entry.isRecurring && entry.category === "Subscriptions & SaaS");
   const stability = 1 - clamp(percent(sum(discretionary), income) / 40);
   const investmentTarget = budgets.find((budget) => budget.category === "Investments & Savings")!.allocated;
   const signals = [
-    { id: "retention", title: "Savings Health", weight: 35, baseline: 25, ratio: clamp(cashRetainedRate / cashRetainedTarget),
-      desc: `${cashRetainedRate.toFixed(1)}% cash retained against a ${cashRetainedTarget}% target.` },
-    { id: "budget", title: "Budget Discipline", weight: 25, baseline: 10,
-      ratio: budgetUsage.filter((budget) => budget.status !== "exceeded").length / budgetUsage.length,
-      desc: "Share of category caps met." },
-    { id: "stability", title: "Expense Stability", weight: 20, baseline: 7.5, ratio: stability,
-      desc: "Discretionary spend, excluding one-offs and recurring bills, against a 40% of income threshold." },
-    { id: "investment", title: "Goal Progress", weight: 20, baseline: 7.5, ratio: clamp(invested / investmentTarget),
-      desc: "Investment contributions as a share of the monthly investment target." },
+    { id: "retention", weight: 35, baseline: 25, ratio: clamp(cashRetainedRate / cashRetainedTarget) },
+    { id: "budget", weight: 25, baseline: 10,
+      ratio: budgetUsage.filter((budget) => budget.status !== "exceeded").length / budgetUsage.length },
+    { id: "stability", weight: 20, baseline: 7.5, ratio: stability },
+    { id: "investment", weight: 20, baseline: 7.5, ratio: clamp(invested / investmentTarget) },
   ].map((signal) => {
     const earned = Math.round(signal.weight * signal.ratio);
     return { ...signal, earned, points: earned - signal.baseline };
@@ -371,12 +352,10 @@ export function deriveFinance(entries: Transaction[]) {
   const tier = score >= 85 ? "EXCELLENT" : score >= 75 ? "STRONG" : score >= 60 ? "STABLE" : score >= 45 ? "ATTENTION" : "CRITICAL";
 
   return {
-    income, consumption, invested, deployed, cashRetained, cashRetainedRate, savedAndInvestedRate,
-    river, essentials, lifestyle, investments, categorySpend, budgetUsage, elapsedDays,
-    weekendAvg, weekdayAvg, weekendPremiumPct, weekendDescription, microPurchases,
-    discretionaryTotal: sum(discretionary),
-    foodDaily, foodForecast, foodCap, foodPacingPct, recurring, recurringTotal: sum(recurring),
-    health: { base, score, tier, signals, summary: cashRetained < 0 ? "Outflows exceed monthly income." : signals[0].desc },
+    income, consumption, invested, deployed, cashRetained, cashRetainedRate, budgetUsage, elapsedDays,
+    weekendAvg, weekdayAvg, weekendPremiumPct, discretionaryTotal: sum(discretionary), microPurchases,
+    foodDaily, foodForecast, foodCap, recurring, recurringTotal: sum(recurring),
+    health: { base, score, tier, signals },
   };
 }
 
@@ -402,8 +381,6 @@ export function scoreNotes(m: ReturnType<typeof deriveFinance>, money: (value: n
         : `You invested ${money(m.invested)} of your ${money(target)} monthly target.` },
   };
 }
-
-export const income = deriveFinance(transactions).income;
 
 // "Who Killed My Salary?" tells August's story, so it reads the seed and never the visitor's entries.
 // Each receipt row is a short label for one seed transaction; amounts and dates come from the entry.

@@ -6,9 +6,8 @@ import { formatSignedNumber } from "../utils/currency.ts";
 
 const metrics = deriveFinance(transactions);
 
-test("river balances to income, with cash retained as its liquid buffer", () => {
-  assert.equal(Object.values(metrics.river).reduce((total, amount) => total + amount, 0), metrics.income);
-  assert.equal(metrics.river.cashRetained, metrics.cashRetained);
+test("cash retained is income less spending and investing", () => {
+  assert.equal(metrics.cashRetained, metrics.income - metrics.consumption - metrics.invested);
   assert.equal(metrics.cashRetained, 17920);
 });
 
@@ -34,7 +33,7 @@ test("a one-off can create a deficit without changing food pacing or stability",
   }]);
   assert.equal(next.cashRetained, -6080);
   assert.ok(next.cashRetainedRate < 0);
-  assert.equal(next.foodPacingPct, metrics.foodPacingPct);
+  assert.equal(next.foodForecast, metrics.foodForecast);
   assert.equal(next.health.signals.find(({ id }) => id === "stability").points,
     metrics.health.signals.find(({ id }) => id === "stability").points);
   assert.equal(next.budgetUsage.find(({ category }) => category === "Food & Dining").status, "exceeded");
@@ -80,8 +79,7 @@ test("Flight to Mumbai breaches Travel and lowers the score", () => {
   const travel = next.budgetUsage.find(({ category }) => category === "Travel");
   assert.equal(travel.percentage, 480);
   assert.equal(travel.status, "exceeded");
-  assert.equal(next.river.cashRetained, -6080);
-  assert.equal(next.categorySpend.Travel, 24000);
+  assert.equal(travel.spent, 24000);
 });
 
 test("the salary case splits August's spending with nothing counted twice", () => {
