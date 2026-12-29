@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { useFinanceStore } from "@/store/finance";
 import { Pinned, StringToPhoto } from "./Pinned";
 import { Evidence } from "./Evidence";
@@ -19,14 +19,12 @@ const sheets = [
 // The sheets are links within one page (#evidence), not routes: Back between them then loads nothing.
 // As routes, quick Back presses after a reload could leave a sheet on screen at "/".
 function subscribe(changed: () => void) {
-  const moved = () => {
-    // A plain anchor's history entry lacks Next's state, so jumping to it from the story would leave the story on screen.
-    // Next's patched replaceState fills that in.
-    if (!history.state) history.replaceState(null, "");
-    changed();
+  addEventListener("hashchange", changed);
+  addEventListener("popstate", changed);
+  return () => {
+    removeEventListener("hashchange", changed);
+    removeEventListener("popstate", changed);
   };
-  addEventListener("hashchange", moved);
-  return () => removeEventListener("hashchange", moved);
 }
 
 export function CaseFile() {
@@ -46,8 +44,22 @@ export function CaseFile() {
   // Saved entries must be loaded whichever sheet is opened first, or the next one added would overwrite them.
   useEffect(() => useFinanceStore.getState().hydrate(), []);
 
+  // Every "#sheet" link comes through here. pushState, unlike a plain anchor, records the entry as Next's own:
+  // without that, Back reloads the page or, from the story, changes the address and leaves the story on screen.
+  function choose(event: MouseEvent) {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const sheet = link.hash.slice(1);
+    scrollTo({ top: 0, behavior: "instant" });
+    if (sheet === id) return focusSheet();
+    chosen.current = true;
+    history.pushState(null, "", link.hash);
+    dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+
   return (
-    <div className={styles.desk}>
+    <div className={styles.desk} onClick={choose}>
       <div className={`${styles.folder} ${id === "summary" ? "" : styles.long}`}>
         <div className={styles.flap}>
           <p>Case file 0095</p>
@@ -62,15 +74,7 @@ export function CaseFile() {
         {id === "summary" && <StringToPhoto />}
         <nav aria-label="Case file sheets" className={styles.tabs}>
           {sheets.map(([sheet, label]) => (
-            // Plain anchors: the browser keeps the history, and the sheet starts from the top.
-            <a key={sheet} href={`#${sheet}`} aria-current={sheet === id ? "page" : undefined}
-              onClick={(event) => {
-                scrollTo({ top: 0, behavior: "instant" });
-                if (sheet === id) {
-                  event.preventDefault();
-                  focusSheet();
-                } else chosen.current = true;
-              }}>{label}</a>
+            <a key={sheet} href={`#${sheet}`} aria-current={sheet === id ? "page" : undefined}>{label}</a>
           ))}
         </nav>
       </div>
