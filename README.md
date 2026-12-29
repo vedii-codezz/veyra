@@ -11,6 +11,8 @@
 
 The story was ported from the approved preview in [docs/reference](docs/reference/who-killed-my-salary/README.md). The scene is [src/components/case/room.ts](src/components/case/room.ts); its figures come from `salaryCase()` in [the finance module](src/lib/finance/index.ts). Account 0095 is an invented story clue.
 
+Sound is off until you turn it on with the button in the top corner; the choice is remembered. It is all generated with Web Audio. Back from the dashboard returns to the last beat with the same suspect accused, for the current tab; a fresh visit or reload starts again. On a slow device the render resolution steps down and stays down.
+
 ## Key Features
 
 - **Cinematic Experience:** Deep green palette, subtle film grain, and editorial typography hierarchy.

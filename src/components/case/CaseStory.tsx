@@ -43,6 +43,9 @@ export function CaseStory({ figures, fonts }: { figures: SalaryCase; fonts: { mo
         <span>Finding the torch…</span>
         <span>The evidence did not load. Please refresh.</span>
       </div>
+      <button type="button" role="switch" aria-checked="false" aria-label="Sound" className={styles.sound} data-sound>
+        <span>Sound on</span><span>Sound off</span>
+      </button>
       <div className={styles.beats}>
         <section>
           <p data-cap>

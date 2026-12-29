@@ -16,6 +16,10 @@
 .story small { display: block; margin-top: .7em; font-size: 15px; color: var(--case-hint); }
 .story .touch { display: none; }
 
+.story .sound { position: fixed; top: 12px; right: 12px; z-index: 1; min-height: 44px; padding: 8px 12px 6px; font-size: 13px; color: var(--case-hint); background: color-mix(in srgb, var(--case-bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--case-hint) 35%, transparent); }
+.story .sound:hover { color: var(--case-ink); background: var(--case-bg); }
+.story:not([data-state="ready"]) .sound, .story .sound[aria-checked="false"] span:first-child, .story .sound[aria-checked="true"] span:last-child { display: none; }
+
 .story[data-who="rent"] [data-for]:not([data-for="rent"]),
 .story[data-who="food"] [data-for]:not([data-for="food"]),
 .story[data-who="week"] [data-for]:not([data-for="week"]) { display: none; }
