@@ -41,6 +41,9 @@
     --case-envelope-ink: #2A1A0C;
     --case-marker: #C99A1E;
     --case-marker-ink: #17130C;
+    /* the case file: old manila, and the story's moonlight */
+    --case-folder: #A28E6C;
+    --case-moon: #7FA0CF;
   }
 
   :focus-visible {

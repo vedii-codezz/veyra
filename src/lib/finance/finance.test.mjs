@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deriveFinance, salaryCase, transactions } from "./index.ts";
+import { deriveFinance, salaryCase, scoreNotes, transactions } from "./index.ts";
 
 import { formatSignedNumber } from "../utils/currency.ts";
 
@@ -105,4 +105,19 @@ test("case receipts are printed from the seed, one date and one purchase each", 
     assert.equal(row.date, row.printed);
     assert.equal(row.amount, transactions.find(({ id }) => id === row.entryId).amount);
   }
+});
+
+test("score notes only claim what the figures show", () => {
+  const notes = (entries) => scoreNotes(deriveFinance(entries), String);
+  const seed = notes(transactions);
+  assert.equal(seed.retention.note, "You kept 18.9% of your income in the bank. The target is 30%.");
+  assert.equal(seed.budget.note, "You stayed within budget in all 10 categories.");
+  assert.equal(seed.investment.note, "You invested 25000, meeting your 25000 target.");
+  const over = notes([...transactions, { id: "x", title: "x", merchant: "x", amount: 90000, category: "Other", type: "expense", date: "2026-08-20" }]);
+  assert.match(over.retention.note, /nothing was left over/);
+  assert.equal(over.budget.note, "You stayed within budget in 9 of 10 categories.");
+  const none = notes([]);
+  assert.match(none.retention.note, /No money came in/);
+  assert.match(none.stability.note, /No money came in/);
+  assert.equal(none.investment.note, "You invested 0 of your 25000 monthly target.");
 });

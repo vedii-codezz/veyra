@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useFinanceStore } from "@/store/finance";
+import { Pinned, StringToPhoto } from "./Pinned";
 import { Sheet } from "./Sheet";
 import { Summary } from "./Summary";
 import styles from "./casefile.module.css";
@@ -35,6 +36,7 @@ export function CaseFile() {
           <p>Case file 0095</p>
           <p>Who killed my salary?</p>
           <p className={styles.hand}>Closed. We know who.</p>
+          <Pinned />
         </div>
         <div className={styles.stack}>
           {storageError && <p role="status" className={styles.warning}>Browser storage is unavailable. Changes may be lost on reload.</p>}
@@ -44,6 +46,7 @@ export function CaseFile() {
             </Sheet>
           )}
         </div>
+        {id === "summary" && <StringToPhoto />}
         <nav aria-label="Case file sheets" className={styles.tabs}>
           {sheets.map(([sheet, label]) => (
             // Plain anchors: the browser keeps the history, and the sheet starts from the top.

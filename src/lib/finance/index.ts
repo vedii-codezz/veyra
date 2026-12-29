@@ -330,8 +330,32 @@ export function deriveFinance(entries: Transaction[]) {
     income, consumption, invested, deployed, cashRetained, cashRetainedRate, savedAndInvestedRate,
     river, essentials, lifestyle, investments, categorySpend, budgetUsage, elapsedDays,
     weekendAvg, weekdayAvg, weekendPremiumPct, weekendDescription, microPurchases,
+    discretionaryTotal: sum(discretionary),
     foodDaily, foodForecast, foodCap, foodPacingPct, recurring, recurringTotal: sum(recurring),
     health: { base, score, tier, signals, summary: cashRetained < 0 ? "Outflows exceed monthly income." : signals[0].desc },
+  };
+}
+
+// The score's four signals in everyday words. Every claim is read from the figures it is given.
+export function scoreNotes(m: ReturnType<typeof deriveFinance>, money: (value: number) => string) {
+  const share = (part: number) => `${Number(percent(part, m.income).toFixed(1))}%`;
+  const target = m.budgetUsage.find((budget) => budget.category === "Investments & Savings")!.allocated;
+  const within = m.budgetUsage.filter((budget) => budget.status !== "exceeded").length;
+  const all = m.budgetUsage.length;
+  return {
+    retention: { title: "Money left in the bank", note:
+      m.cashRetained < 0 ? "You spent and invested more than came in, so nothing was left over."
+        : m.income === 0 ? "No money came in, so there was nothing to keep."
+          : `You kept ${share(m.cashRetained)} of your income in the bank. The target is ${cashRetainedTarget}%.` },
+    budget: { title: "Staying within budget", note:
+      within === all ? `You stayed within budget in all ${all} categories.`
+        : `You stayed within budget in ${within} of ${all} categories.` },
+    stability: { title: "Extra spending", note:
+      m.income === 0 ? "No money came in, so there is nothing to compare your extra spending with."
+        : `${money(m.discretionaryTotal)} went on extras, not bills or one-offs: ${share(m.discretionaryTotal)} of income. Nearer 40% means fewer points.` },
+    investment: { title: "Investing", note:
+      m.invested >= target ? `You invested ${money(m.invested)}, meeting your ${money(target)} target.`
+        : `You invested ${money(m.invested)} of your ${money(target)} monthly target.` },
   };
 }
 

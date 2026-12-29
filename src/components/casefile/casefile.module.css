@@ -6,9 +6,15 @@
     url(/case/wood.jpg) 0 0 / 700px,
     var(--case-bg);
 }
-/* the lamp: warm over the file, falling away to the desk. It sits over the paper, so keep it light where the text is. */
-.desk::after { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: multiply;
-  background: radial-gradient(ellipse 75% 85% at 50% 28%, var(--case-flare) 20%, color-mix(in srgb, var(--case-flare-edge) 82%, var(--case-bg)) 62%, color-mix(in srgb, var(--case-flare-edge) 38%, var(--case-bg)) 100%);
+/* The lamp falls away to the desk and the cover. The sheet and tabs sit above it, so their text reads the same top to bottom. */
+.desk::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 75% 85% at 50% 28%, var(--case-flare) 25%, color-mix(in srgb, var(--case-flare-edge) 88%, var(--case-bg)) 62%, color-mix(in srgb, var(--case-flare-edge) 48%, var(--case-bg)) 100%);
+}
+/* a little of the story's cold moonlight on the dark edges */
+.desk::before { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 24% 75% at 0% 22%, color-mix(in srgb, var(--case-moon) 34%, transparent), transparent),
+    radial-gradient(ellipse 20% 60% at 100% 85%, color-mix(in srgb, var(--case-moon) 22%, transparent), transparent);
 }
 .desk :focus-visible { outline: 3px solid var(--case-question); outline-offset: 3px; }
 .hand { font-family: var(--font-case-hand), cursive; }
@@ -20,25 +26,26 @@
     radial-gradient(ellipse 30% 20% at 10% 90%, color-mix(in srgb, var(--case-stain) 45%, transparent), transparent),
     radial-gradient(ellipse 25% 30% at 80% 8%, color-mix(in srgb, var(--case-stain) 30%, transparent), transparent),
     linear-gradient(90deg, transparent 221px, color-mix(in srgb, var(--case-shadow) 30%, transparent) 233px, color-mix(in srgb, var(--case-flare) 18%, transparent) 238px, transparent 252px),
-    var(--case-envelope);
+    var(--case-folder);
   box-shadow: 0 30px 60px color-mix(in srgb, var(--case-shadow) 75%, transparent), inset 0 0 40px color-mix(in srgb, var(--case-stain) 45%, transparent);
 }
 
-.flap { position: relative; padding: 30px 26px 0 4px; color: var(--case-envelope-ink); rotate: -.5deg; }
-.flap p:first-child { display: inline-block; border: 1px solid; padding: 4px 10px; font-size: 13px; }
-.flap p:nth-child(2) { margin-top: 18px; font-weight: 700; font-size: 26px; line-height: 1.15; text-transform: uppercase; }
-.flap p:last-child { margin-top: 36px; font-size: 27px; line-height: 1.1; rotate: -4deg; }
+.flap { position: relative; padding: 30px 26px 0 4px; color: var(--case-envelope-ink); }
+.flap > p:first-child { display: inline-block; border: 1px solid; padding: 4px 10px; font-size: 13px; }
+.flap > p:nth-child(2) { margin-top: 18px; font-weight: 700; font-size: 26px; line-height: 1.15; text-transform: uppercase; }
+.flap > .hand { margin-top: 36px; font-size: 27px; line-height: 1.1; rotate: -4deg; }
 
-.stack { position: relative; min-width: 0; }
+.stack { position: relative; z-index: 5; min-width: 0; }
 /* the other sheets, showing at the edges */
 .stack::before, .stack::after { content: ""; position: absolute; inset: 0; background: var(--case-back); box-shadow: 0 2px 8px color-mix(in srgb, var(--case-shadow) 35%, transparent); }
 .stack::before { rotate: 1.1deg; }
 .stack::after { rotate: -.7deg; background: var(--case-photo); }
 .warning { position: relative; z-index: 3; padding: 8px 12px; background: var(--case-card); }
 
-.sheet { position: relative; z-index: 1; min-height: 660px; height: 100%; padding: 28px 36px 40px;
+.sheet { position: relative; z-index: 1; min-height: 660px; height: 100%; padding: 28px 36px 20px;
   background:
-    radial-gradient(ellipse 40% 25% at 92% 96%, color-mix(in srgb, var(--case-stain) 14%, transparent), transparent),
+    linear-gradient(transparent 70%, color-mix(in srgb, var(--case-stain) 5%, transparent)),
+    radial-gradient(ellipse 40% 25% at 92% 96%, color-mix(in srgb, var(--case-stain) 7%, transparent), transparent),
     radial-gradient(ellipse 35% 30% at 4% 62%, color-mix(in srgb, var(--case-stain) 9%, transparent), transparent),
     radial-gradient(ellipse 50% 20% at 45% 0%, color-mix(in srgb, var(--case-stain) 10%, transparent), transparent),
     var(--case-ink);
@@ -48,7 +55,7 @@
 /* paper grain: the story's paper relief, read as a faint tone */
 .sheet::before { content: ""; position: absolute; inset: 0; background: url(/case/paper-n.jpg) center / cover; filter: grayscale(1) contrast(1.6); mix-blend-mode: multiply; opacity: .1; pointer-events: none; }
 
-.head p { font-size: 13px; color: var(--case-back-line); }
+.head p { font-size: 14px; color: var(--case-card-text); }
 .head h1 { margin-top: 2px; padding-bottom: 8px; margin-right: 140px; font-size: 28px; line-height: 1.2; text-transform: uppercase; border-bottom: 2px solid; }
 .head + p { margin-top: 24px; }
 
@@ -59,40 +66,60 @@
 .photo::before { content: ""; position: absolute; top: -12px; left: 22px; width: 14px; height: 40px; border: 3px solid var(--case-back-line); border-radius: 8px; rotate: -6deg; }
 
 .ledger { width: 100%; max-width: 500px; margin-top: 18px; border-collapse: collapse; font-size: 17px; }
-.ledger caption { text-align: left; font-size: 13px; color: var(--case-back-line); padding-bottom: 6px; }
+.ledger caption { text-align: left; font-size: 14px; color: var(--case-card-text); padding-bottom: 6px; }
 .ledger th { text-align: left; font-weight: 400; }
-.ledger th small { font-size: 13px; color: var(--case-back-line); }
+.ledger th small { font-size: 14px; color: var(--case-card-text); }
 .ledger th, .ledger td { padding: 4px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
 .ledger td { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 12px; }
 .ledger tr:last-child > * { font-weight: 700; font-size: 20px; border-bottom: 3px double; border-top: 1px solid; }
 .short { margin-top: 8px; font-weight: 700; }
 
-.finding { margin-top: 26px; }
+.finding { margin-top: 18px; }
 .finding h2 { font-size: 16px; text-transform: uppercase; border-bottom: 1px solid; padding-bottom: 4px; }
 .score { margin: 10px 0 2px; font-size: 17px; }
 .score strong { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
 .signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; }
-.signals h3 { margin-top: 14px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.signals h3 { margin-top: 10px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .signals ul { list-style: none; }
-.signals li { margin-top: 8px; }
+.signals li { margin-top: 6px; }
 .signals li p:first-child { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
-.signals li p:last-child { font-size: 13px; line-height: 1.4; color: var(--case-back-line); }
+.signals li p:last-child { font-size: 14.5px; line-height: 1.4; color: var(--case-card-text); }
 
 .stamp { position: absolute; right: 28px; bottom: 26px; padding: 6px 14px 4px; rotate: -11deg; font-size: 22px; font-weight: 700; text-transform: uppercase; color: var(--case-red); border: 3px solid; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--case-ink), inset 0 0 0 3px currentColor; opacity: .88; animation: stamp .22s .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 
-.tabs { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 150px; }
-.tabs a { position: relative; z-index: 2; min-height: 52px; display: flex; align-items: center; padding: 8px 10px 6px 14px; font-size: 14px; line-height: 1.2; color: var(--case-card-text); background: var(--case-envelope); border-radius: 0 10px 10px 0; box-shadow: 3px 3px 10px color-mix(in srgb, var(--case-shadow) 55%, transparent); }
+.tabs { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 150px; }
+.tabs a { position: relative; z-index: 2; min-height: 52px; display: flex; align-items: center; padding: 8px 10px 6px 14px; font-size: 14px; line-height: 1.2; color: var(--case-card-text); background: var(--case-folder); border-radius: 0 10px 10px 0; box-shadow: 3px 3px 10px color-mix(in srgb, var(--case-shadow) 55%, transparent); }
 .tabs a:hover { background: var(--case-card); }
 .tabs a[aria-current="page"] { margin-left: -2px; font-weight: 700; background: var(--case-ink); box-shadow: 4px 3px 10px color-mix(in srgb, var(--case-shadow) 45%, transparent); }
 .tabs a:focus-visible { outline-color: var(--case-flare); }
+
+/* The inside cover's evidence. Positions match the string's viewBox: 220 wide, from the top of the cover. */
+.pinned { font-size: 11px; line-height: 1.35; }
+.cord, .across { position: absolute; fill: none; stroke: var(--case-red); stroke-width: 1.5; pointer-events: none; }
+.cord { top: 0; left: 0; width: 220px; height: 672px; z-index: 1; }
+.across { top: 0; left: 213px; right: 262px; width: calc(100% - 475px); height: 40px; z-index: 6; }
+.envelope, .receipt { position: absolute; box-shadow: 0 5px 10px color-mix(in srgb, var(--case-shadow) 45%, transparent); }
+/* the pins */
+.envelope::before, .receipt::before, .photo::after { content: ""; position: absolute; z-index: 2; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--case-flare-edge), var(--case-red) 45%, var(--case-question)); box-shadow: 1px 2px 3px color-mix(in srgb, var(--case-shadow) 60%, transparent); }
+.envelope { top: 292px; left: 18px; width: 184px; padding: 14px 12px 10px; rotate: -3deg; color: var(--case-envelope-ink); background: linear-gradient(155deg, transparent 49.6%, color-mix(in srgb, var(--case-envelope-fold) 25%, transparent) 50%, transparent 50.6%), var(--case-envelope); }
+.envelope::before { top: 6px; left: 165px; }
+.envelope::after { content: ""; position: absolute; bottom: 4px; left: 69px; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--case-flare-edge), var(--case-red) 45%, var(--case-question)); }
+.envelope p:nth-child(2) { font-size: 24px; font-weight: 700; margin: 2px 0 6px; }
+.receipt { top: 428px; left: 26px; width: 156px; padding: 18px 10px 12px; rotate: 3deg; color: var(--case-receipt-ink); background: var(--case-receipt); text-align: center; }
+.receipt::before { top: 3px; left: 61px; }
+.receipt p { display: flex; flex-direction: column; margin-top: 6px; border-top: 1px dashed; padding-top: 6px; }
+.receipt p:first-child { display: block; margin: 0; border: 0; padding: 0; font-weight: 700; }
+.receipt p:nth-last-child(2), .receipt p:not(:first-child):not(:last-child) { flex-direction: row; justify-content: space-between; gap: 6px; text-align: left; }
+.receipt p:nth-last-child(2) { font-weight: 700; }
+.photo::after { top: 12px; left: 3px; }
 
 @keyframes slide { from { translate: -26px 6px; rotate: -.8deg; } }
 @keyframes stamp { from { scale: 1.7; opacity: 0; } }
 
 @media (max-width: 999px) {
   .folder { grid-template-columns: minmax(0, 1fr) 132px; max-width: 852px; }
-  .folder::before { background: var(--case-envelope); }
-  .flap { display: none; }
+  .folder::before { background: var(--case-folder); }
+  .flap, .across, .photo::after { display: none; }
 }
 
 /* A phone: the sheet fills the width and the tabs sit along the bottom. */

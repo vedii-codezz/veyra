@@ -1,21 +1,23 @@
 "use client";
 
-import { cashRetainedTarget } from "@/lib/finance";
+import { scoreNotes } from "@/lib/finance";
 import { formatCurrency, formatSignedNumber } from "@/lib/utils/currency";
 import { useFinanceStore } from "@/store/finance";
 import { Sheet } from "./Sheet";
 import styles from "./casefile.module.css";
 
 export function Summary() {
-  const { income, consumption, invested, cashRetained, cashRetainedRate, health } = useFinanceStore((state) => state.metrics);
+  const metrics = useFinanceStore((state) => state.metrics);
+  const { income, consumption, invested, cashRetained, health } = metrics;
 
   // Paise on any line means paise on all four, so the column visibly adds up.
   const showDecimals = [income, consumption, invested, cashRetained].some((amount) => !Number.isInteger(amount));
   const money = (amount: number) => formatCurrency(amount, { showDecimals });
   const points = (value: number) => formatSignedNumber(value, Number.isInteger(value) ? 0 : 1, " points");
+  const notes = scoreNotes(metrics, money);
   const lists = [
-    ["Raised the score", health.signals.filter((signal) => signal.points > 0)],
-    ["Lowered the score", health.signals.filter((signal) => signal.points < 0)],
+    ["Points added", health.signals.filter((signal) => signal.points > 0)],
+    ["Points taken away", health.signals.filter((signal) => signal.points < 0)],
     ["No change", health.signals.filter((signal) => signal.points === 0)],
   ] as const;
 
@@ -44,9 +46,7 @@ export function Summary() {
           VEYRA Score <strong>{health.score}</strong> out of 100
         </p>
         <p>
-          Rated {health.tier.toLowerCase()}. {cashRetained < 0 ? "Outflows exceed monthly income." : cashRetainedRate < cashRetainedTarget
-            ? "Cash retained is below target." : "Cash retained meets your target."}
-          {" "}Every case starts at {health.base}.
+          Rated {health.tier.toLowerCase()}. Starts at {health.base}, then adds or takes points:
         </p>
         <div className={styles.signals}>
           {lists.filter(([, signals]) => signals.length).map(([heading, signals]) => (
@@ -55,8 +55,8 @@ export function Summary() {
               <ul>
                 {signals.map((signal) => (
                   <li key={signal.id}>
-                    <p><span>{signal.title}</span> <span>{points(signal.points)}</span></p>
-                    <p>{signal.desc}</p>
+                    <p><span>{notes[signal.id as keyof typeof notes].title}</span> <span>{points(signal.points)}</span></p>
+                    <p>{notes[signal.id as keyof typeof notes].note}</p>
                   </li>
                 ))}
               </ul>
