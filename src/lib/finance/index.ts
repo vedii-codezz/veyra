@@ -254,6 +254,50 @@ export function isValidEntry(entry: Omit<Transaction, "id">) {
       : budgets.some((budget) => budget.category === entry.category && budget.category !== "Investments & Savings"));
 }
 
+// What had gone by the end of a day, and what was bought on it. Spending and investing stay separate, as on the summary.
+export function spentByDay(entries: Transaction[], day: number) {
+  const sofar = entries.filter((entry) => dayOfMonth(entry.date) <= day);
+  return {
+    spent: sum(sofar.filter((entry) => entry.type === "expense")),
+    invested: sum(sofar.filter((entry) => entry.type === "investment")),
+    purchases: sofar.filter((entry) => entry.type !== "income" && dayOfMonth(entry.date) === day),
+  };
+}
+
+export function lastPurchaseDay(entries: Transaction[]) {
+  return Math.max(1, ...entries.filter((entry) => entry.type !== "income").map((entry) => dayOfMonth(entry.date)));
+}
+
+// Evidence numbers never change: the original file is numbered by date, then additions in the order they were filed.
+// `entries` is as the store holds it, additions first and newest first. Returns the latest number first.
+export function exhibits(entries: Transaction[]) {
+  const added = entries.slice(0, entries.length - transactions.length).reverse();
+  const original = entries.slice(entries.length - transactions.length).sort((a, b) => a.date.localeCompare(b.date));
+  return [...original, ...added].map((entry, index) => ({ number: index + 1, entry })).reverse();
+}
+
+// The word on a suspect's record. Investing is a target to reach, not a limit to stay under.
+export function budgetVerdict(budget: { category: string; spent: number; allocated: number }) {
+  if (budget.category === "Investments & Savings") return budget.spent >= budget.allocated ? "met" : null;
+  if (budget.spent > budget.allocated) return "over";
+  return budget.spent >= budget.allocated * 0.9 ? "close" : null;
+}
+
+// Short notes for the margin of the timeline.
+export function marginNotes(m: ReturnType<typeof deriveFinance>, money: (value: number) => string) {
+  const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`;
+  return [
+    m.weekendPremiumPct === null
+      ? "No weekday extras yet, so weekends can't be compared."
+      : `Extras per day: ${money(Math.round(m.weekendAvg))} at weekends, ${money(Math.round(m.weekdayAvg))} on weekdays.`,
+    m.microPurchases.count === 0
+      ? `No buys under ${money(microThreshold)}.`
+      : `${count(m.microPurchases.count, "buy", "buys")} under ${money(microThreshold)}: ${Number(m.microPurchases.share.toFixed(1))}% of spending.`,
+    `Food at the pace of 1–${m.elapsedDays} Aug would reach ${money(Math.round(m.foodForecast))} by the 31st. Budget ${money(m.foodCap)}.`,
+    `${count(m.recurring.length, "subscription", "subscriptions")}: ${money(m.recurringTotal)}.`,
+  ];
+}
+
 export function outflowsThroughDay(entries: Transaction[], day: number) {
   return sum(entries.filter((entry) => entry.type !== "income" && dayOfMonth(entry.date) <= day));
 }

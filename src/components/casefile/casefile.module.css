@@ -87,7 +87,7 @@
 
 .stamp { position: absolute; right: 28px; bottom: 26px; padding: 6px 14px 4px; rotate: -11deg; font-size: 22px; font-weight: 700; text-transform: uppercase; color: var(--case-red); border: 3px solid; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--case-ink), inset 0 0 0 3px currentColor; opacity: .88; animation: stamp .22s .4s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 
-.tabs { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 150px; }
+.tabs { position: sticky; top: -138px; align-self: start; z-index: 5; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 150px; }
 .tabs a { position: relative; z-index: 2; min-height: 52px; display: flex; align-items: center; padding: 8px 10px 6px 14px; font-size: 14px; line-height: 1.2; color: var(--case-card-text); background: var(--case-folder); border-radius: 0 10px 10px 0; box-shadow: 3px 3px 10px color-mix(in srgb, var(--case-shadow) 55%, transparent); }
 .tabs a:hover { background: var(--case-card); }
 .tabs a[aria-current="page"] { margin-left: -2px; font-weight: 700; background: var(--case-ink); box-shadow: 4px 3px 10px color-mix(in srgb, var(--case-shadow) 45%, transparent); }
@@ -113,6 +113,85 @@
 .receipt p:nth-last-child(2) { font-weight: 700; }
 .photo::after { top: 12px; left: 3px; }
 
+/* ---------- evidence, suspects, timeline ---------- */
+/* Long sheets: a tilt that suits one screen would swing far out at the foot of a tall page. */
+.long::before { rotate: none; }
+.long .stack::before { rotate: none; translate: 6px 5px; }
+.long .stack::after { rotate: none; translate: -4px 3px; }
+.sheet h1:focus { outline-offset: 6px; }
+
+.lead { margin-top: 14px; }
+.empty { margin-top: 16px; }
+.button { min-height: 44px; padding: 8px 14px 6px; font: inherit; color: var(--case-card-text); background: var(--case-receipt); border: 1.5px solid; border-radius: 2px; cursor: pointer; box-shadow: 1px 2px 4px color-mix(in srgb, var(--case-shadow) 25%, transparent); }
+.primary { color: var(--case-ink); background: var(--case-card-text); border-color: var(--case-card-text); font-weight: 700; }
+.button:disabled { opacity: .45; cursor: default; }
+.controls, .form select, .form input { color-scheme: light; }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 16px; }
+.controls label { display: grid; font-size: 14px; margin-right: auto; width: 13.5rem; max-width: 100%; }
+.controls select, .form input:not([type="radio"], [type="checkbox"]), .form select { min-height: 44px; max-width: 100%; padding: 8px; font: 400 16px var(--font-case), "Courier New", monospace; color: var(--case-card-text); background: var(--case-receipt); border: 1.5px solid var(--case-back-line); border-radius: 2px; }
+
+.filed { margin-top: 14px; font-weight: 700; }
+.crossed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 10px; }
+.crossed a { text-decoration: underline; text-underline-offset: 3px; }
+.over { display: inline-block; flex: none; padding: 4px 10px 2px; rotate: -6deg; font-weight: 700; font-size: 18px; text-transform: uppercase; white-space: nowrap; color: var(--case-red); border: 3px solid; border-radius: 4px; animation: stamp .24s .35s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.pencil { flex: none; font-family: var(--font-case-hand), cursive; font-size: 21px; rotate: -3deg; color: var(--case-back-line); }
+
+.log { width: 100%; margin-top: 16px; border-collapse: collapse; }
+.log caption { text-align: left; font-size: 14px; padding-bottom: 6px; }
+.log th, .log td { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 45%, transparent); }
+.log thead th { font-size: 14px; border-bottom: 1px solid; }
+.log tbody th { font-weight: 700; font-variant-numeric: tabular-nums; }
+.log td:nth-child(2) { white-space: nowrap; }
+.log td:nth-child(3) { width: 100%; overflow-wrap: anywhere; }
+.log small, .bought small { display: block; font-size: 13.5px; }
+.log tr > :last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 0; }
+.new { background: var(--case-card); animation: file-in .45s cubic-bezier(.2, .7, .2, 1) both; }
+
+.dialog { margin: auto; width: min(26rem, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 22px; color: var(--case-card-text); background: var(--case-ink); border: 0; border-radius: 3px; box-shadow: 0 24px 60px color-mix(in srgb, var(--case-shadow) 70%, transparent); }
+.dialog::backdrop { background: color-mix(in srgb, var(--case-bg) 78%, transparent); }
+.dialog h2 { font-size: 19px; line-height: 1.25; text-transform: uppercase; border-bottom: 2px solid; padding-bottom: 6px; margin-bottom: 12px; }
+.form { display: grid; gap: 10px; }
+.form > label { display: grid; gap: 2px; }
+.form fieldset { display: flex; gap: 18px; border: 0; }
+.form fieldset label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.form > .check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.form input[type="radio"], .form input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--case-card-text); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+.records { list-style: none; margin-top: 12px; }
+.records > li { border-bottom: 1px solid color-mix(in srgb, var(--case-back-line) 45%, transparent); }
+.records h2 { font: inherit; }
+.records h2 button { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; width: 100%; padding: 12px 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.records img, .tag { flex: none; width: 56px; rotate: -3deg; }
+.records img { height: auto; padding: 3px 3px 10px; background: var(--case-photo); box-shadow: 0 3px 7px color-mix(in srgb, var(--case-shadow) 35%, transparent); }
+/* an evidence tag: card with a punched hole */
+.tag { height: 34px; margin-block: 8px; background: radial-gradient(circle at 12px 50%, var(--case-ink) 4px, var(--case-back-line) 5px, var(--case-envelope) 6px); clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
+.who { display: grid; flex: 1 1 200px; min-width: 0; }
+.record { padding: 0 0 14px; }
+.record ul { list-style: none; margin-bottom: 12px; }
+.record li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) auto; gap: 10px; padding: 5px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
+.record li span:last-child, .bought li > span:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.record p { margin-bottom: 12px; }
+
+.timeline { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 28px; margin-top: 16px; }
+.timeline .lead { margin-top: 0; }
+.line { position: relative; height: 86px; margin-top: 10px; }
+.line input { position: absolute; top: 18px; left: 0; width: 100%; height: 44px; appearance: none; background: linear-gradient(var(--case-red), var(--case-red)) center / calc(100% - 28px) 2px no-repeat; cursor: pointer; touch-action: none; }
+.line input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--case-ink); background: var(--case-card-text); box-shadow: 0 2px 6px color-mix(in srgb, var(--case-shadow) 60%, transparent); }
+.line input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--case-ink); background: var(--case-card-text); }
+.mark, .number { position: absolute; translate: -50% 0; pointer-events: none; }
+.mark { top: 24px; width: 3px; height: 10px; background: var(--case-back-line); }
+.number { top: 62px; font-size: 14px; }
+.steps { display: flex; justify-content: space-between; gap: 10px; }
+.date { margin-top: 18px; font-size: 19px; border-bottom: 1px solid; padding-bottom: 4px; }
+.totals div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed color-mix(in srgb, var(--case-back-line) 35%, transparent); }
+.totals dd { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bought { list-style: none; margin-top: 14px; }
+.bought li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.notes { padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--case-back-line) 45%, transparent); }
+.notes p { margin-bottom: 22px; font-family: var(--font-case-hand), cursive; font-size: 19px; line-height: 1.25; rotate: -1.5deg; }
+
+@keyframes file-in { from { translate: -34px 0; } }
 @keyframes slide { from { translate: -26px 6px; rotate: -.8deg; } }
 @keyframes stamp { from { scale: 1.7; opacity: 0; } }
 
@@ -130,6 +209,9 @@
   .folder::before { inset: -10px -4px; }
   .sheet { padding: 22px 18px 92px; min-height: calc(100svh - 112px); }
   .head h1 { margin-right: 96px; font-size: 24px; }
+  .timeline { grid-template-columns: minmax(0, 1fr); }
+  .log th, .log td { padding-right: 7px; }
+  .log { font-size: 14px; }
   .head p { margin-right: 96px; }
   .photo { right: 6px; top: -8px; width: 86px; padding: 5px 5px 0; }
   .photo figcaption { font-size: 20px; }
@@ -140,5 +222,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet, .stamp { animation: none; }
+  .sheet, .stamp, .new, .over { animation: none; }
 }

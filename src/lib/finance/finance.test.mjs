@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deriveFinance, salaryCase, scoreNotes, transactions } from "./index.ts";
+import { budgetVerdict, deriveFinance, exhibits, lastPurchaseDay, marginNotes, salaryCase, scoreNotes, spentByDay, transactions } from "./index.ts";
 
 import { formatSignedNumber } from "../utils/currency.ts";
 
@@ -120,4 +120,39 @@ test("score notes only claim what the figures show", () => {
   assert.match(none.retention.note, /No money came in/);
   assert.match(none.stability.note, /No money came in/);
   assert.equal(none.investment.note, "You invested 0 of your 25000 monthly target.");
+});
+
+const added = (id, date, amount = 10) => ({ id, title: id, merchant: id, amount, category: "Other", type: "expense", date });
+
+test("the running total splits spending from investing and ends where the summary does", () => {
+  const last = lastPurchaseDay(transactions);
+  assert.equal(last, 23);
+  assert.equal(spentByDay(transactions, 31).spent, metrics.consumption);
+  assert.equal(spentByDay(transactions, 31).invested, metrics.invested);
+  assert.deepEqual(spentByDay(transactions, 1), { spent: 22000, invested: 0, purchases: transactions.filter(({ id }) => id === "tx-01") });
+});
+
+test("evidence numbers stay put when entries are added", () => {
+  const seed = exhibits(transactions);
+  assert.equal(seed.length, transactions.length);
+  assert.equal(seed.at(-1).number, 1);
+  // the store prepends, newest first
+  const next = exhibits([added("second", "2026-08-02"), added("first", "2026-08-30"), ...transactions]);
+  assert.deepEqual(next.slice(0, 2).map(({ number, entry }) => [number, entry.id]), [[35, "second"], [34, "first"]]);
+  assert.deepEqual(next.slice(2), seed);
+});
+
+test("budget verdicts: close from 90%, over only above the limit, investing is a target", () => {
+  const verdict = (spent, category = "Other") => budgetVerdict({ category, spent, allocated: 100 });
+  assert.deepEqual([89.99, 90, 100, 100.01].map((spent) => verdict(spent)), [null, "close", "close", "over"]);
+  assert.deepEqual([99, 100, 200].map((spent) => verdict(spent, "Investments & Savings")), [null, "met", "met"]);
+});
+
+test("margin notes read their figures and cope with nothing to compare", () => {
+  const notes = marginNotes(metrics, String);
+  assert.equal(notes[1], "14 buys under 300: 7.4% of spending.");
+  assert.match(notes[2], /1–23 Aug/);
+  const empty = marginNotes(deriveFinance([]), String);
+  assert.match(empty[0], /can't be compared/);
+  assert.equal(empty[3], "0 subscriptions: 0.");
 });

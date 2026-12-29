@@ -18,7 +18,7 @@ const textPairs = [
   ["case-ink", "case-bg"], ["case-hint", "case-bg"], ["case-card-text", "case-card"], ["case-red-text", "case-red"],
   // the case file: the sheets, the folder and the tabs
   ["case-card-text", "case-ink"], ["case-back-line", "case-ink"], ["case-question", "case-ink"],
-  ["case-card-text", "case-folder"], ["case-envelope-ink", "case-folder"], ["case-envelope-ink", "case-envelope"], ["case-receipt-ink", "case-receipt"], ["case-photo-ink", "case-photo"],
+  ["case-card-text", "case-folder"], ["case-envelope-ink", "case-folder"], ["case-envelope-ink", "case-envelope"], ["case-receipt-ink", "case-receipt"], ["case-card-text", "case-receipt"], ["case-ink", "case-card-text"], ["case-red", "case-ink"], ["case-photo-ink", "case-photo"],
 ];
 const unusedPairs = [
   ["danger", "surface"], ["text-secondary", "line"], ["bg", "line"],

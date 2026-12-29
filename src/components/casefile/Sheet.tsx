@@ -6,7 +6,7 @@ export function Sheet({ title, children }: { title: string; children: React.Reac
     <article className={styles.sheet}>
       <header className={styles.head}>
         <p>Case file 0095 · August 2026</p>
-        <h1>{title}</h1>
+        <h1 tabIndex={-1}>{title}</h1>
       </header>
       {children}
     </article>
