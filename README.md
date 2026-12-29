@@ -15,7 +15,7 @@
 | --- | --- |
 | Case summary | Money in, money gone, invested, still in the bank, and the VEYRA Score with what added and took away points. |
 | Evidence | Every transaction, numbered. Filter by category, **Add evidence**, or **Restore the original file**, which deletes your own entries after asking. |
-| Suspects | One record per budget, most used first, with its entries. A red stamp marks a budget that added entries push over. |
+| Suspects | One record per budget, most used first and the investment target last, with its entries. A red stamp marks a budget that added entries push over. |
 | Timeline | August as a line: what had been spent by any day, what was bought on it, and margin notes. |
 
 Every figure comes from the finance store, so added entries change all four. They are saved in your browser only.
@@ -59,9 +59,8 @@ Both pages derive from one ledger in [the finance module](src/lib/finance/index.
 | Still in the bank | Money in less money gone and invested. |
 | Budget used | A category's spending and investing divided by its budget. From 90% it is close to the limit; above 100% it is over. Investments is a target, not a limit. |
 | Extra spending | Expenses outside housing, transport and health that are neither one-off nor recurring. |
-| Weekends and weekdays | Extra spending per weekend day and per weekday, up to the latest regular expense. |
+| Weekends and weekdays | Extra spending divided by all of August's weekend days (10) and weekdays (21). |
 | Small buys | Expenses under ₹300. |
-| Food pace | Regular food spending per day so far, times 31. |
 
 The score starts at **50**: reference points of 25 for money kept, 10 for budgets, and 7.5 each for extra spending and investing. Each earns up to 35, 25, 20 and 20 points, and adds or takes away the difference from its reference.
 

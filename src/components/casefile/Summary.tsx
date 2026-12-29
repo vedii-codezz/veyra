@@ -20,6 +20,19 @@ export function Summary() {
     ["Points taken away", health.signals.filter((signal) => signal.points < 0)],
     ["No change", health.signals.filter((signal) => signal.points === 0)],
   ] as const;
+  const [first, ...rest] = lists.filter(([, signals]) => signals.length).map(([heading, signals]) => (
+    <div key={heading}>
+      <h3>{heading}</h3>
+      <ul>
+        {signals.map((signal) => (
+          <li key={signal.id}>
+            <p><span>{notes[signal.id as keyof typeof notes].title}</span> <span>{points(signal.points)}</span></p>
+            <p>{notes[signal.id as keyof typeof notes].note}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
 
   return (
     <Sheet title="Case summary">
@@ -49,23 +62,14 @@ export function Summary() {
           Rated {health.tier.toLowerCase()}. Starts at {health.base}, then adds or takes points:
         </p>
         <div className={styles.signals}>
-          {lists.filter(([, signals]) => signals.length).map(([heading, signals]) => (
-            <div key={heading}>
-              <h3>{heading}</h3>
-              <ul>
-                {signals.map((signal) => (
-                  <li key={signal.id}>
-                    <p><span>{notes[signal.id as keyof typeof notes].title}</span> <span>{points(signal.points)}</span></p>
-                    <p>{notes[signal.id as keyof typeof notes].note}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {first}
+          {/* The stamp ends the last column, in the flow, so it can never lie over a note. */}
+          <div className={styles.closing}>
+            {rest}
+            <div className={styles.seal}><p className={styles.stamp} aria-hidden="true">Case closed</p></div>
+          </div>
         </div>
       </section>
-
-      <p className={styles.stamp} aria-hidden="true">Case closed</p>
     </Sheet>
   );
 }

@@ -283,17 +283,18 @@ export function budgetVerdict(budget: { category: string; spent: number; allocat
   return budget.spent >= budget.allocated * 0.9 ? "close" : null;
 }
 
-// Short notes for the margin of the timeline.
+// Short notes for the margin of the timeline. August is over: they say what happened and forecast nothing.
 export function marginNotes(m: ReturnType<typeof deriveFinance>, money: (value: number) => string) {
   const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`;
+  const food = m.budgetUsage.find((budget) => budget.category === "Food & Dining")!;
   return [
     m.weekendPremiumPct === null
-      ? "No weekday extras yet, so weekends can't be compared."
+      ? "No weekday extras, so weekends can't be compared."
       : `Extras per day: ${money(Math.round(m.weekendAvg))} at weekends, ${money(Math.round(m.weekdayAvg))} on weekdays.`,
     m.microPurchases.count === 0
       ? `No buys under ${money(microThreshold)}.`
       : `${count(m.microPurchases.count, "buy", "buys")} under ${money(microThreshold)}: ${Number(m.microPurchases.share.toFixed(1))}% of spending.`,
-    `Food at the pace of 1–${m.elapsedDays} Aug would reach ${money(Math.round(m.foodForecast))} by the 31st. Budget ${money(m.foodCap)}.`,
+    `Food: ${money(food.spent)} spent of the ${money(food.allocated)} budget.`,
     `${count(m.recurring.length, "subscription", "subscriptions")}: ${money(m.recurringTotal)}.`,
   ];
 }
@@ -320,20 +321,16 @@ export function deriveFinance(entries: Transaction[]) {
     };
   });
   const discretionary = lifestyle.filter((entry) => !entry.oneOff && !entry.isRecurring);
-  const elapsedDays = Math.max(1, ...expenses.filter((entry) => !entry.oneOff).map((entry) => dayOfMonth(entry.date)));
   const isWeekend = (date: string) => [0, 6].includes(weekday(date));
-  const weekendDays = Array.from({ length: elapsedDays }, (_, i) =>
+  const weekendDays = Array.from({ length: monthDays }, (_, i) =>
     isWeekend(`${monthStart.slice(0, 7)}-${String(i + 1).padStart(2, "0")}`)
   ).filter(Boolean).length;
-  const weekendAvg = sum(discretionary.filter((entry) => isWeekend(entry.date))) / (weekendDays || 1);
-  const weekdayAvg = sum(discretionary.filter((entry) => !isWeekend(entry.date))) / (elapsedDays - weekendDays || 1);
+  const weekendAvg = sum(discretionary.filter((entry) => isWeekend(entry.date))) / weekendDays;
+  const weekdayAvg = sum(discretionary.filter((entry) => !isWeekend(entry.date))) / (monthDays - weekendDays);
   const weekendPremiumPct = weekdayAvg > 0 ? (weekendAvg / weekdayAvg - 1) * 100 : null;
   const microEntries = expenses.filter((entry) => entry.amount < microThreshold);
   const microTotal = sum(microEntries);
   const microPurchases = { entries: microEntries, count: microEntries.length, total: microTotal, share: percent(microTotal, consumption) };
-  const foodDaily = sum(expenses.filter((entry) => entry.category === "Food & Dining" && !entry.oneOff)) / elapsedDays;
-  const foodForecast = foodDaily * monthDays;
-  const foodCap = budgets.find((budget) => budget.category === "Food & Dining")!.allocated;
   const recurring = expenses.filter((entry) => entry.isRecurring && entry.category === "Subscriptions & SaaS");
   const stability = 1 - clamp(percent(sum(discretionary), income) / 40);
   const investmentTarget = budgets.find((budget) => budget.category === "Investments & Savings")!.allocated;
@@ -352,9 +349,9 @@ export function deriveFinance(entries: Transaction[]) {
   const tier = score >= 85 ? "EXCELLENT" : score >= 75 ? "STRONG" : score >= 60 ? "STABLE" : score >= 45 ? "ATTENTION" : "CRITICAL";
 
   return {
-    income, consumption, invested, deployed, cashRetained, cashRetainedRate, budgetUsage, elapsedDays,
+    income, consumption, invested, deployed, cashRetained, cashRetainedRate, budgetUsage,
     weekendAvg, weekdayAvg, weekendPremiumPct, discretionaryTotal: sum(discretionary), microPurchases,
-    foodDaily, foodForecast, foodCap, recurring, recurringTotal: sum(recurring),
+    recurring, recurringTotal: sum(recurring),
     health: { base, score, tier, signals },
   };
 }

@@ -16,7 +16,9 @@ export function Suspects() {
   const budgetUsage = useFinanceStore((state) => state.metrics.budgetUsage);
   const transactions = useFinanceStore((state) => state.transactions);
   const [open, setOpen] = useState<string | null>(null);
-  const records = [...budgetUsage].sort((a, b) => b.percentage - a.percentage);
+  // Investing is a target, not spending, so it comes last under its own heading.
+  const isTarget = (budget: { category: string }) => budget.category === "Investments & Savings";
+  const records = [...budgetUsage].sort((a, b) => Number(isTarget(a)) - Number(isTarget(b)) || b.percentage - a.percentage);
   const close = (button: HTMLButtonElement) => {
     setOpen(null);
     button.focus();
@@ -24,20 +26,22 @@ export function Suspects() {
 
   return (
     <Sheet title="Suspects">
-      <p className={styles.lead}>One record for each budget, most used first. Open a record to see its entries.</p>
+      <p className={styles.lead}>One record for each budget, most used first, then the investment target. Open a record to see its entries.</p>
       <ol className={styles.records}>
         {records.map((budget, index) => {
           const verdict = budgetVerdict(budget);
           const entries = transactions.filter((entry) => entry.type !== "income" && entry.category === budget.category)
             .sort((a, b) => a.date.localeCompare(b.date));
           const isOpen = open === budget.category;
-          const investing = budget.category === "Investments & Savings";
+          const investing = isTarget(budget);
           const word = investing ? "target" : "budget";
+          const Name = investing ? "h3" : "h2";
           return (
             <li key={budget.category} onKeyDown={(event) => {
               if (event.key === "Escape" && isOpen) close(event.currentTarget.querySelector("button")!);
             }}>
-              <h2>
+              {investing && <h2 className={styles.cleared}>Cleared</h2>}
+              <Name>
                 <button type="button" aria-expanded={isOpen} aria-controls={`record-${index}`}
                   onClick={() => setOpen(isOpen ? null : budget.category)}>
                   {photos[budget.category]
@@ -53,7 +57,7 @@ export function Suspects() {
                   {verdict === "close" && <span className={styles.pencil}>Close to the limit</span>}
                   {verdict === "met" && <span className={styles.pencil}>Target met</span>}
                 </button>
-              </h2>
+              </Name>
               <div id={`record-${index}`} hidden={!isOpen} className={styles.record}>
                 {entries.length ? (
                   <ul>

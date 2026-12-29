@@ -26,14 +26,13 @@ test("micro insight is backed by 14 expenses below 300 totalling 3840", () => {
   assert.equal(metrics.microPurchases.share, 3840 / metrics.consumption * 100);
 });
 
-test("a one-off can create a deficit without changing food pacing or stability", () => {
+test("a one-off can create a deficit without changing stability", () => {
   const next = deriveFinance([...transactions, {
     id: "test-one-off", amount: 24000, type: "expense", category: "Food & Dining",
     date: "2026-08-31", title: "One-off meal", merchant: "Test", oneOff: true,
   }]);
   assert.equal(next.cashRetained, -6080);
   assert.ok(next.cashRetainedRate < 0);
-  assert.equal(next.foodForecast, metrics.foodForecast);
   assert.equal(next.health.signals.find(({ id }) => id === "stability").points,
     metrics.health.signals.find(({ id }) => id === "stability").points);
   assert.equal(next.budgetUsage.find(({ category }) => category === "Food & Dining").status, "exceeded");
@@ -149,8 +148,21 @@ test("budget verdicts: close from 90%, over only above the limit, investing is a
 test("margin notes read their figures and cope with nothing to compare", () => {
   const notes = marginNotes(metrics, String);
   assert.equal(notes[1], "14 buys under 300: 7.4% of spending.");
-  assert.match(notes[2], /1–23 Aug/);
   const empty = marginNotes(deriveFinance([]), String);
   assert.match(empty[0], /can't be compared/);
   assert.equal(empty[3], "0 subscriptions: 0.");
+});
+
+test("daily extras divide by every weekend day and weekday in August, not the days so far", () => {
+  assert.equal(Math.round(metrics.weekendAvg), 571); // 10 weekend days
+  assert.equal(Math.round(metrics.weekdayAvg), 624); // 21 weekdays
+  const lunch = { id: "late", title: "Lunch", merchant: "Cafe", amount: 210, category: "Food & Dining", type: "expense", date: "2026-08-31" };
+  const next = deriveFinance([lunch, ...transactions]);
+  assert.equal(next.weekdayAvg, metrics.weekdayAvg + 10);
+  assert.equal(next.weekendAvg, metrics.weekendAvg);
+});
+
+test("the food note states what was spent and forecasts nothing", () => {
+  assert.equal(marginNotes(metrics, String)[2], "Food: 8940 spent of the 12000 budget.");
+  assert.doesNotMatch(marginNotes(metrics, String).join(" "), /pace|would|yet/);
 });
